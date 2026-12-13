@@ -8,24 +8,9 @@ first if you are Claude. Other agents: this file is the entry point.
 
 ## Mission
 
-**Niro** is a patient-owned medical record + AI document analyzer +
-on-demand doctor verification platform for Bangladesh. Submitted to
-**IEEE ICADHI 2026 Project Showcase, Track 1**.
+**Niro** is a Bangla-first, patient-owned medical record with document analysis, health trends, and consent-based doctor review. The project earned **1st Runner-Up at ICADHI 2026**.
 
-Phase 1 build is **feature-complete** as of 23 May 2026. The current
-work is **iterative issue fixes** (Day 5 in `docs/build-log.md`, driven
-by the user — branch per issue, squash-merge after approval) until
-27 May submission. Day-5 fixes now include the marketing landing,
-password auth, the authenticated app shell, patient dashboard, doctor
-onboarding, the verified-doctor dashboard, and PDF vision support
-(Fix #8 — PyMuPDF rasterization at 200 DPI, 5-page cap, AGPL caveat
-tracked as OQ-17). Three post-Phase-1 **features** have merged:
-document chat + prompt-with-upload (D-014, PR #8 — text-grounded chat
-over an analyzed document, plus an optional prompt on upload); and the
-longitudinal medical-profile layer (D-015 + D-016, commit `5f853a4` —
-report-type records, trendable health metrics, `/records` + `/trends`
-pages, doctor case-view metrics + consent-gated hardcopy download).
-Live-demo polish (post-30 May if shortlisted) follows.
+Run `./niro.sh demo` from the repository root for a key-free synthetic tour. See `docs/demo/local-tour.md` for sample accounts and `docs/testing.md` for CI checks. The current project history lives in `docs/build-log.md`.
 
 ---
 

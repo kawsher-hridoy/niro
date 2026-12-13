@@ -1,7 +1,8 @@
 # Deployment — End-to-end guide (Azure VM, Ubuntu 24.04)
 
-> **⚡ LIVE DEPLOYMENT (30 May 2026): https://nirobd.tech**
-> The real deployment is **single-domain, path-routed** on an Azure VM —
+> **Historical deployment notes · May 2026**
+> The Azure VM has been retired. See [developer setup](../dev-setup.md) to run Niro locally.
+> The previous deployment was **single-domain, path-routed** on an Azure VM —
 > NOT the two-subdomain (`niro.` + `api.niro.`) scheme this guide's body
 > still uses as a worked example. What's actually true in prod:
 > - **One domain** `nirobd.tech` (+ `www→` 301). Caddy routes `/api/*` →
@@ -18,8 +19,7 @@
 > TLS, smoke test, rollback) are still accurate — just mentally map
 > `niro.example.com`/`api.niro.example.com` → the single `nirobd.tech`.
 
-> **Audience:** anyone deploying Niro to a single VPS for the
-> ICADHI demo or a beta deployment.
+> **Audience** · Developers evaluating a single VPS for a test environment.
 > **Stack target:** one Azure VM running Postgres (Docker) + FastAPI
 > (systemd) + Next.js (systemd) + Caddy (system package) + Let's
 > Encrypt TLS.
@@ -666,7 +666,7 @@ Mirrors the 14-step Phase-1 smoke from [`dev-setup.md §7`](../dev-setup.md), ad
 13. **Mobile view:** open the site on your phone. Hamburger menu, dashboard cards reflow, no horizontal scroll.
 14. **TLS rating:** run `https://www.ssllabs.com/ssltest/analyze.html?d=niro.example.com`. Target **A+**. Caddy defaults already get there if HSTS is on.
 
-If all 14 pass, **the deployment is live and ready for ICADHI judges**.
+If all 14 checks pass, the environment is ready for a synthetic walkthrough.
 
 ---
 
@@ -792,7 +792,7 @@ For database rollback you also need the latest backup (see [`backups.md`](backup
 
 ## 12. Teardown (after demo)
 
-If the VM is just for ICADHI and you want to stop billing:
+For a temporary VM, choose whether to preserve the disk and IP address.
 
 ### Option A — pause (keep IP and disk)
 
@@ -807,13 +807,11 @@ az group delete --name niro --yes --no-wait
 
 Deletes everything: VM, disk, NIC, public IP, NSG, VNet. Set-and-forget; takes ~5 minutes. **Data is gone forever** unless you've backed up `/opt/niro/.data/pg` first.
 
-For ICADHI demo, **Option A during the judging window** then **Option B after results**.
-
 ---
 
 ## 13. What's NOT covered (Phase F follow-ups)
 
-This guide gets you to a live demo. The following are tracked as Phase F (post-30-May shortlist):
+The following integrations still require production work.
 
 - **Real SMS for OTP** — currently mocked, see [open-questions.md OQ-16](../open-questions.md)
 - **Real BMDC verification** — currently seeded `verified=true`, see [open-questions.md OQ-14](../open-questions.md)

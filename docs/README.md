@@ -29,8 +29,7 @@ The overview describes the current runtime. The design dossier and earlier phase
 
 ## Product and decisions
 
-- [`../PROJECT.md`](../PROJECT.md) — product specification and roadmap
+- [`../PROJECT.md`](../PROJECT.md) — product specification and recognition
 - [`decisions.md`](decisions.md) — locked engineering decisions
 - [`glossary.md`](glossary.md) — terminology and Bangla labels
-- [`demo/`](demo/) — demonstration scripts and risk notes
 - [`deployment/`](deployment/) — deployment notes, retained as reference

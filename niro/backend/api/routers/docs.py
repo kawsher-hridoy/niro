@@ -1,4 +1,4 @@
-"""Live /docs module — YC-style pitch deck + technical documentation + admin access control."""
+"""Product and technical documentation with admin-controlled visibility."""
 from __future__ import annotations
 
 from datetime import datetime, timezone

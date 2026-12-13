@@ -7,40 +7,16 @@ engineering-focused. Product spec is `PROJECT.md`. Don't duplicate it.
 
 ## What this project is
 
-**Niro** — patient-owned medical record + AI document analyzer (Bangla)
-
-- on-demand doctor verification. Submitted to **IEEE ICADHI 2026 Project
-  Showcase, Track 1** (AI-Driven Telemedicine).
+**Niro** is a Bangla-first personal health record with AI document analysis and consent-based doctor review. Niro earned **1st Runner-Up in the Project Showcasing Competition at ICADHI 2026**.
 
 Full product spec: `PROJECT.md`. System design: `DESIGN.md`.
 Generic-agent guidance: `AGENTS.md` (this complements that file).
 
 ---
 
-## Status (live)
+## Current status
 
-| Phase                            | Window          | Status                               |
-| -------------------------------- | --------------- | ------------------------------------ |
-| A — Foundation                   | 23 May (Day 1)  | ✅ **Merged** (PR #1)                |
-| B — AI + upload                  | 23 May          | ✅ **Merged** (PR #2)                |
-| C — Profile + verification       | 23 May          | ✅ **Merged** (PR #3)                |
-| D — Chamber + directory + polish | 23 May          | ✅ **Merged** (PR #4)                |
-| E — Video + submission           | 27 May          | ✅ Recorded + submitted              |
-| F — Live-demo polish             | 28 May – 15 Jun | ✅ Done                              |
-| G — Demo day (ICADHI)            | 15 Jun          | ✅ Done                              |
-| **H — IUT Techathon Round 1**    | 4 – 10 Jul      | 🔧 **Active** — abstract ✅ done, demo video pending (team **Cortex Crew**) |
-
-**Active work (as of 4 Jul 2026): IUT Techathon Nationals — Project
-Showcasing Round 1** (team **Cortex Crew**, on-campus event 10 Jul).
-The submission package lives in `IUT Project showcasing/`: 496-word
-abstract (md source + designed one-page PDF, exact required filename)
-plus two video scripts; the demo video itself is pending (user records).
-⚠️ **The Azure prod VM is gone — nirobd.tech is DOWN.** Demo runs
-locally (`./niro.sh start`). Planned redeploy: Vercel free tier
-(frontend + FastAPI python function) + Neon Postgres + Vercel Blob —
-requires rewriting `services/storage.py` from local disk to blob.
-When picking up a new session, read the tail of `docs/build-log.md`
-first — the newest entries are the live state.
+Run `./niro.sh demo` to try the synthetic tour locally without an Azure key. The previous deployment has been retired. See `docs/dev-setup.md` for live model configuration and `docs/build-log.md` for implementation history.
 
 **What's shipped since the Phase-1 squash-merges (all on `main`):**
 
@@ -55,9 +31,7 @@ first — the newest entries are the live state.
   report-type records, original-file download, trendable `health_metrics`,
   `/records` + `/trends` pages, doctor case-view metrics + consent-gated
   hardcopy download); and the **live `/docs` module (D-017, commit
-  `751be92`)** — YC-style pitch deck + technical docs + live system stats,
-  with an **`admin` role** and admin-controlled visibility. Live + public
-  on nirobd.tech.
+  `751be92`)** — project documentation and live system statistics with admin-controlled visibility.
 
 **Reset-token hardening is shipped** — committed in `a180c8c` (15 Jun):
 migration `e8f3a1b4c9d2`, `auth.password_reset_confirm` validation, and
@@ -164,9 +138,7 @@ from `@theme inline`. Both work because the tokens live on `:root`.
 - **Confidence threshold 0.5** — analyses below this set `recommend_human_review=True` in the UI.
 - **Banned-phrase linter** (`backend/ai/policy.py`) catches imperative dosing language in Bangla + English. Raises `AIPolicyViolation` → audited.
 
-If `gpt-chat-latest` ever fails: swap `AI_PROVIDER=claude` or `gemini`
-in `.env`. The factory `backend.ai.provider.get_provider()` is the
-single switch point.
+Use `AI_PROVIDER=azure` for live analysis. The isolated `./niro.sh demo` tour uses deterministic fixtures through the same provider interface.
 
 ---
 
@@ -176,7 +148,6 @@ single switch point.
 .
 ├── PROJECT.md                    # product spec (canonical, don't rewrite)
 ├── DESIGN.md                     # system design dossier (canonical)
-├── DESIGN_PROMPT.md              # design brief
 ├── CLAUDE.md                     # this file
 ├── AGENTS.md                     # generic-agent guidance (Claude/Codex)
 ├── .gitignore
@@ -262,7 +233,6 @@ single switch point.
 
 | ID        | Decision                                                                      | Where it shows up                       |
 | --------- | ----------------------------------------------------------------------------- | --------------------------------------- |
-| **D-001** | Submit to ICADHI Track 1 (Telemedicine)                                       | ICADHI portal, all demo docs            |
 | **D-002** | Keep DESIGN.md intact, add docs/ folder alongside                             | This file structure                     |
 | **D-003** | FastAPI + Next.js 16 + Postgres; pgvector deferred                           | All code                                |
 | **D-004** | Azure OpenAI `gpt-chat-latest` as primary                                     | `.env`, `backend/ai/azure.py`           |
@@ -278,7 +248,8 @@ single switch point.
 | **D-014** | Document chat + prompt-with-upload: text-grounded (reads stored analysis, not re-sent image), blocking, one conversation per analysis | `backend/db/models.py` (`Conversation`, `ChatMessage`), migration `7c1a9f4b2e10`, `backend/ai/prompts.py` (`CHAT_PROMPT_BN`), `backend/ai/azure.py` (`chat_about_analysis`), `backend/api/routers/chat.py`, `frontend/src/components/AnalysisChat.tsx` |
 | **D-015** | Report-type-aware health records + original-file download: AI classifies fine-grained `report_type` + `report_date` onto `Analysis`; `/me/records` groups by type; `/documents/{id}/download` (patient-owner direct, doctor consent-gated) | `backend/db/models.py` (`Analysis.report_type`/`report_date`), migration `b3e2d7a91c44`, `backend/ai/azure.py` (`_clean_report_type`/`_clean_iso_date`), `backend/api/routers/{analyses,documents,profile}.py`, `frontend/src/app/(app)/records/`, `frontend/src/lib/api.ts` (`getRecords`, `downloadDocument`) |
 | **D-016** | Health-metrics trend layer: lab values extracted into `health_metrics` (canonical `metric_key` vocabulary, numeric value + ref range, forward-only); `/me/metrics`(+`/{key}`) with computed directional trend insight; `/trends` pages + inline-SVG chart; doctor case-view metrics | `backend/db/models.py` (`HealthMetric`), migration `c5f4e8d20a17`, `backend/ai/prompts.py` (lab-bn-v1.2), `backend/api/routers/{analyses,profile,doctor}.py`, `frontend/src/app/(app)/trends/`, `frontend/src/app/(app)/home/page.tsx` (`HealthMetricsWidget`), `frontend/src/lib/api.ts` (`getMetrics`, `getMetricHistory`) |
-| **D-017** | Live `/docs` module: YC-style pitch deck + technical docs + real-time system stats, admin-controlled visibility (DB-scheduled window, default private). Adds an **`admin` role** + `require_admin`. Public + live on nirobd.tech. | `backend/db/models.py` (`DocsConfig`/`DocsSection`/`DocsTeamMember`), migration `a9b5d9e308af`, `backend/api/routers/docs.py` (8 public + 5 admin endpoints), `backend/seeds/docs_content.py`, `backend/services/auth.py` (`require_admin`), `frontend/src/app/docs/` + `docs/admin/` |
+| **D-017** | `/docs` product and technical documentation, private by default with admin-controlled scheduling | `backend/api/routers/docs.py` and `frontend/src/app/docs/` |
+| **D-018** | Key-free synthetic tour, isolated database, and local-only provider | `niro/scripts/demo.sh`, `niro/backend/ai/demo.py` |
 
 See `docs/decisions.md` for rationale + alternatives on each.
 
@@ -313,7 +284,7 @@ See `docs/decisions.md` for rationale + alternatives on each.
 
 - Default UI language is Bangla. English is a toggle (Phase F).
 - Use Bangla numerals (২৪৫) via `lib/i18n.ts toBangla()`.
-- Body font: Noto Sans Bengali via `next/font/google`.
+- Body font: Noto Sans Bengali via `@fontsource-variable/noto-sans-bengali`.
 - OpenType ligature features set in `globals.css`.
 
 ---

@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Niro — patient-owned medical record + AI document analyzer + doctor verification"
 requires-python = ">=3.12"
 license = { text = "Proprietary" }
-authors = [{ name = "kawsher-hridoy" }]
+authors = [{ name = "Kawsher Hridoy" }]
 
 dependencies = [
     # Web

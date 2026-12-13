@@ -1,7 +1,9 @@
-# Project Specification — IEEE ICADHI 2026 Project Showcase
+# Niro · Product specification
 
 > Patient-owned medical record + AI document analysis + on-demand doctor verification,
-> built for the realities of Bangladeshi healthcare (online **and** offline chambers).
+> built for healthcare in Bangladesh, both online and in clinics.
+>
+> This specification includes proposed features. See the [current product tour](README.md#product-tour) and [development boundaries](docs/mocks.md) for what runs today.
 
 ---
 
@@ -15,13 +17,9 @@ Suggested tagline: *"আপনার স্বাস্থ্য, আপন হ�
 
 ---
 
-## 1. The One-Line Pitch
+## 1. Product goal
 
-> **Bangladesh's first patient-owned medical record. AI explains every prescription
-> and report in Bangla, and gives you — or any doctor — your full medical picture
-> in 30 seconds.**
-
-That second sentence is the line for the ICADHI pitch.
+Patients should be able to read a report in Bangla, compare it with earlier results, and decide when to share that history with a doctor.
 
 ---
 
@@ -42,7 +40,7 @@ Every Bangladeshi has lived these pain points:
 6. **Doctors waste consultation time on history-taking.** 10 of 15 minutes spent
    asking "what medicines are you on?" instead of actually treating.
 
-ShasthyaSathi solves all six with one connected product.
+Niro brings the original reports, explanations, and doctor reviews into a single patient record.
 
 ---
 
@@ -145,7 +143,7 @@ ShasthyaSathi solves all six with one connected product.
 
 ## 5. Why People Will Use It (Real Benefits)
 
-| User want | Today | With ShasthyaSathi |
+| User want | Today | With Niro |
 |---|---|---|
 | Understand prescription | Ask relative, hope they're right | Bangla explanation in 10 seconds |
 | Understand lab report | Google + anxiety | Plain Bangla + red flags + questions for doctor |
@@ -224,81 +222,20 @@ Playbook is WhatsApp's: be indispensable utility first, monetize at the edges.
 - Doctor reviews are the doctor's professional opinion, not the platform's.
 - Audit log protects everyone: doctor can prove what they saw; patient can prove
   what they shared.
-- For real launch (post-ICADHI): consult a lawyer on BMDC telemedicine rules,
+- Before a clinical launch: consult a lawyer on BMDC telemedicine rules,
   consider professional indemnity insurance for reviewing doctors.
 
 ---
 
-## 9. ICADHI 2026 — Submission Plan
+## 9. Recognition
 
-### Track choice
-**Track 1 — AI-Driven Telemedicine & Remote Healthcare.**
-
-Cross-claim into Track 7 (Ethical AI, Privacy & Trustworthy Health Systems) for
-the consent + audit angle, but submit under Track 1 for clearest fit.
-
-### Phase 1 — Video Submission (by 27 May 2026)
-
-**Goal:** a 3–5 minute video that demonstrates the product working end-to-end.
-Need not be production-grade — just real enough to convince judges this can ship.
-
-**Demo scope to build:**
-1. Real AI document analysis (Claude / Gemini multimodal API). Works on 2–3 real
-   prescription/report photos.
-2. Patient profile page with 3 seeded past entries.
-3. AI uses history context: *"You are already on X — this new drug interacts."*
-4. "Request Verification" button → opens a fake doctor profile → 30-second
-   simulated response (canned, scripted for the video).
-5. Doctor view: shows AI case summary + history timeline.
-6. Consent dialog UI (functional, with time-bound access).
-7. Access log screen.
-8. Doctor directory: a static page with 6 seeded doctors.
-9. PDF export of AI summary (for the offline fallback story).
-
-**Must show in the video:**
-- The chamber QR flow (can be filmed with a friend playing the doctor)
-- Bangla output (this is the inclusion story)
-- The patient profile timeline
-- The consent UI
-- The audit log
-
-### Phase 2 — Final Demo (15 June 2026, if shortlisted)
-
-- All Phase 1 features working live for judges.
-- One real friend/family MBBS doctor on standby to respond to a live async review
-  request during the demo.
-- BMDC verification live (lookup against public registry).
-- Live chamber QR demo with one of the team members playing the doctor.
-
-### How the project hits each ICADHI evaluation criterion
-
-| Criterion | How ShasthyaSathi scores |
-|---|---|
-| **Technical Quality** | Real LLM integration, multimodal vision, RAG over drug formulary, structured output, audit log architecture |
-| **Originality** | Patient-owned portable EMR for BD doesn't exist; AI-prepared case summary for cheap human review is novel; online+offline hybrid is unique |
-| **Functionality** | Full end-to-end flow demoable in 90 seconds; not a slideware concept |
-| **Impact** | Solves 6 stacked daily pain points for ~170M people; works in offline chambers (where 90% of BD care happens) |
-| **Scalability** | Patient profile creates lock-in; doctor network effect; free doctor onboarding fills the directory fast; pharmacy + insurance partnerships are obvious future revenue |
-| **Ethics** | Confidence scoring, audit log, granular consent, BMDC verification, DPA 2023 compliance, hard limits on what AI says (never final medical advice) |
+Niro earned **1st Runner-Up** in the Project Showcasing Competition at the IEEE International Congress on AI & Digital Health Innovations (ICADHI 2026) in Dhaka, Bangladesh. [Kawsher Hridoy](https://github.com/kawsher-hridoy) designed and built the software.
 
 ---
 
-## 10. Tech Stack (proposed)
+## 10. Current implementation
 
-| Layer | Choice | Why |
-|---|---|---|
-| **Mobile** | Flutter | Single codebase, Android-first (BD reality), good camera support |
-| **Web (doctor portal)** | Next.js + Tailwind | Fast to build, good for the chamber tablet flow |
-| **Backend** | Node.js (NestJS) or Python (FastAPI) | Whichever the team knows better |
-| **DB** | PostgreSQL + S3-compatible storage for images | Standard, encryption-friendly |
-| **AI** | **Azure OpenAI — `gpt-chat-latest`** (probed and locked) | Vision + Bangla + JSON + tools all pass; 1.5s latency; retires 5 Aug 2026 (after final demo). Provider wrapped behind abstraction so swap to Claude/Gemini is one env var. |
-| **RAG** | pgvector + embeddings for DGDA formulary + clinical guidelines | Cheap, self-hosted, no separate vector DB |
-| **Auth** | Firebase Auth or Supabase Auth | Fast to ship, biometric supported |
-| **Payments** | bKash + Nagad APIs | Required for BD |
-| **Hosting** | A single VPS for the demo (DigitalOcean / Hetzner) | Cheap, sufficient for ICADHI scale |
-
-For ICADHI demo, prioritize **end-to-end working flow over architectural purity.**
-The judges grade the demo, not your microservices.
+The [web app](niro/frontend/) uses Next.js 16, React 19, and Tailwind CSS 4. The [FastAPI backend](niro/backend/) uses synchronous SQLAlchemy sessions with PostgreSQL 16. Original files are stored locally. The AI provider supports Azure OpenAI for live analysis and local fixtures for the [sample tour](docs/demo/local-tour.md).
 
 ---
 
@@ -311,64 +248,14 @@ The judges grade the demo, not your microservices.
 | BMDC / regulatory pushback | Medium | All reviewers are BMDC-verified, AI never replaces a doctor, audit log for every decision |
 | Doctor account abuse (compounder logs in) | Medium | Device binding + biometric, watermark every view |
 | Review fraud | Medium | Verified-consult-only reviews, weight by recency, hide under N reviews |
-| Empty marketplace at launch | Medium (post-ICADHI) | Free doctor onboarding, PDF fallback grows organically |
+| Empty marketplace at launch | Medium | Free doctor onboarding, PDF fallback grows organically |
 | Low digital literacy | Medium | Voice-first onboarding, Bangla default, caregiver mode |
 
 ---
 
-## 12. Decisions Already Made (so we don't relitigate)
+## 12. Engineering decisions and next steps
 
-> **Status as of 23 May 2026:** Phases A–D merged. Phase 1 build feature-complete.
-> See [`docs/decisions.md`](docs/decisions.md) for the live D-001..D-010 table with
-> rationale + alternatives per decision.
-
-- **Name:** Niro. ✅
-- **Track:** Track 1 — AI-Driven Telemedicine & Remote Healthcare. ✅
-- **Phase-1 demo scope:** Phase A–D shipped. **Code-freeze after 27 May submission.**
-- **Language:** Bangla-first, English toggle deferred to Phase F.
-- **Hybrid online + offline chamber** is core, not optional. ✅ Built in Phase D.
-- **AI never gives final medical advice** — only explains and flags. Enforced by `backend/ai/policy.py` post-call linter.
-- **Reviews are verified-consult-only.** Enforced by `backend/api/routers/doctors.py`.
-- **AI provider:** Azure OpenAI `gpt-chat-latest`, wrapped behind `AIProvider`
-  abstraction so a swap to Claude/Gemini is one env var.
-- **Tech stack locked (D-003):** FastAPI + Next.js 16 + Postgres + Tailwind 4 + React 19.
-- **Sync SQLAlchemy 2.0 (D-008)** — not async.
-- **OTP storage via `sha256(salt:code)` (D-009)** — not bcrypt.
-- **PDF "export" via browser print (D-010)** — not WeasyPrint.
-- **Phase A used `postgres:16.3-alpine3.20` (D-007)** — pgvector deferred to Phase F when RAG lands.
-
----
-
-## 13. Open Questions
-
-> Live status: see [`docs/open-questions.md`](docs/open-questions.md).
-
-Resolved:
-- ~~Project final name~~ → **Niro** (D-005)
-- ~~Which LLM provider~~ → **Azure `gpt-chat-latest`** (D-004)
-- ~~Team composition~~ → **Solo build** (kawsher-hridoy)
-- ~~Doc strategy~~ → Keep DESIGN.md intact + docs/ (D-002)
-
-Still open (post-Phase-D):
-- MBBS contact for the live demo on 15 June (if shortlisted)
-- Production domain name (Phase F4)
-- Real BMDC API integration (Phase F2)
-- Real SMS provider (Phase F)
-- Production AI subscription migration off the shared account
-
----
-
-## 14. Immediate Next Steps
-
-> ✅ Phases A–D shipped on 23 May 2026. **Code-freeze in effect.**
-
-1. ~~Register the team on ICADHI portal~~ ✅ Done.
-2. ~~Build the Phase-1 demo~~ ✅ Done across PRs #1-#4.
-3. **27 May — record + submit the video.** See [`docs/demo/video-script.md`](docs/demo/video-script.md) for the 90-second shot list. Submit at https://icadhi.daffodilvarsity.site/.
-4. **27 May – 30 May:** Wait for selection-phase result (top 30 announced 30 May).
-5. **30 May – 14 June (if shortlisted):** Phase F polish — see [`docs/build-log.md`](docs/build-log.md) for backlog and [`docs/open-questions.md`](docs/open-questions.md) for remaining decisions.
-6. **15 June:** Live demo — see [`docs/demo/live-script.md`](docs/demo/live-script.md) + [`docs/demo/risk-register.md`](docs/demo/risk-register.md).
-
----
-
-*Document version: 2.0 — 23 May 2026 (post Phase D merge).*
+- [Architecture overview](docs/architecture/overview.md) covers the document pipeline, analysis providers, and consent checks.
+- [Engineering decisions](docs/decisions.md) explains the choices behind report classification, metric normalization, and chat.
+- [Open questions](docs/open-questions.md) tracks outstanding clinical, licensing, and infrastructure work.
+- [Developer setup](docs/dev-setup.md) and [testing](docs/testing.md) describe how to run and verify the implementation.

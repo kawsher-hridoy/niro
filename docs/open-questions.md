@@ -9,83 +9,44 @@ back on. Resolved questions move to [`decisions.md`](decisions.md).
 
 - **OQ-1 — Azure key rotation** → **Resolved.** User rotated, an early paste had a stray trailing `s` causing 401s; fixed. Now passing 6/6 probe. Diagnostic in `build-log.md` Day 2.
 - **OQ-2 — bKash mock vs sandbox** → **D-002 / mocks.md M-2.** Mocked for Phase 1; real sandbox attempt in F3.
-- **OQ-5 — GitHub repo public/private** → **Resolved.** Private at https://github.com/kawsher-hridoy/niro.
+- **OQ-5 — GitHub repo public/private** → **Resolved.** The [repository](https://github.com/kawsher-hridoy/niro) is public.
 - **OQ-7 — shadcn/ui vs hand-rolled** → **Resolved.** Hand-rolled Tailwind so far (Phase A–D); shadcn/ui added in Phase F polish if time permits.
 - **OQ-8 — PWA install prompt for Phase 1** → **Resolved no** (deferred to Phase F).
-- **OQ-9 — Doctor onboarding** → **mocks.md M-3.** Admin-seeded list (6 doctors); open signup post-final.
+- **OQ-9 — Doctor onboarding** → **mocks.md M-3.** Development uses six fictional profiles and simulated verification.
 - **OQ-13 — Azure 401 mid-build** → **Resolved.** Was the trailing-`s` typo; key works.
 
 ---
 
 ## Still open
 
-## OQ-3 — MBBS contact for the live demo on 15 June?
+## OQ-4 — Where should the application be hosted?
 
-- **Default:** Recruit a friend or relative by 30 May (if shortlisted). Pre-record a fallback by 5 June.
-- **Affects:** Phase F5; Phase G live demo.
-- **Who decides:** kawsher-hridoy.
-- **When needed:** by 30 May (after shortlist result).
+The previous deployment has been retired. Choose a domain, hosting provider, backup policy, and storage architecture before a hosted pilot.
 
-## OQ-4 — Domain name for production
+## OQ-6 — Should Niro support Bangla text-to-speech?
 
-- **Default:** Use a placeholder (`niro.example.com`) in Caddyfile until decided. Suggestions: `niro.health`, `niro.bd`, `niro.app`, `niroapp.com`.
-- **Affects:** Phase F4 (Caddy + TLS); demo slides.
-- **Who decides:** kawsher-hridoy.
-- **When needed:** by 1 June.
+Evaluate pronunciation of measurements, privacy, and accessibility with users before adding voice playback to the analysis screen.
 
-## OQ-6 — Bangla TTS for voice playback: Phase 2 or post-launch?
+## OQ-12 — How should the Niro name be protected?
 
-- **Default:** Phase 2 if time permits after F8. Otherwise post-launch.
-- **Affects:** Frontend analysis result page voice playback.
-- **Who decides:** kawsher-hridoy.
-- **When needed:** post-shortlist.
+Review trademark and domain availability before a commercial launch.
 
-## OQ-10 — Source of the prescription/report image for the Phase-1 video?
+## OQ-14 — How will doctor credentials be verified?
 
-- **Default:** Use the synthetic `niro/sample_rx.png` + `niro/sample_lab.png` (cleaner, faster) PLUS one real photo from a family member with verbal consent. Faces / names redacted.
-- **Affects:** Video content (Phase E).
-- **Who decides:** kawsher-hridoy.
-- **When needed:** Day 5 (27 May, recording day).
+The prototype uses fictional doctors. Evaluate the BMDC registry, a manual review process, and how to handle expired credentials before allowing real doctor reviews.
 
-## OQ-11 — Voice-over for the 90-second video: own voice or AI TTS?
+## OQ-15 — Which AI deployment should serve a hosted pilot?
 
-- **Default:** Own voice (Bangla). More authentic. ElevenLabs Bangla fallback if recording quality is bad.
-- **Affects:** Video production (Phase E).
-- **Who decides:** kawsher-hridoy.
-- **When needed:** Day 5.
+Use a project-controlled subscription and review provider terms, data retention, and model quality before processing any patient data.
 
-## OQ-12 — Should we register a `Niro` trademark / domain?
+## OQ-16 — Which SMS provider should handle OTP delivery?
 
-- **Default:** Out of scope for ICADHI. Buy the domain on Phase F4 if cheap. Trademark is post-launch.
-- **Affects:** Branding longevity.
-- **Who decides:** kawsher-hridoy.
-- **When needed:** Phase F4.
-
-## OQ-14 — Real BMDC API integration before final demo?
-
-- **Default:** Yes — wire up the BMDC public registry lookup in Phase F2 (31 May). Cache 24h. If the registry is too flaky or slow, document the limitation and keep the mock for the live demo.
-- **Affects:** Phase F2.
-- **Who decides:** kawsher-hridoy.
-- **When needed:** by 31 May (if shortlisted).
-
-## OQ-15 — Production AI subscription: stay on shared account or migrate?
-
-- **Default:** Stay on the current Azure deployment (`gpt-chat-latest`) through Phase G. Migrate to user's own Azure subscription post-ICADHI before any external launch.
-- **Affects:** Long-term operations.
-- **Who decides:** kawsher-hridoy.
-- **When needed:** post-Phase G.
-
-## OQ-16 — Real SMS provider for Phase F?
-
-- **Default:** SSL Wireless or BulkSMSBD via simple HTTP API. Tier 1 cost ~Tk 0.30/SMS. Skip if time is too tight; mock OTP `123456` remains for the live demo (acknowledged as a Phase 1 limitation).
-- **Affects:** Phase F (no exact sub-phase).
-- **Who decides:** kawsher-hridoy.
-- **When needed:** post-shortlist.
+Evaluate delivery reliability, cost, and provider controls. The development flow uses a fixed code and sends no SMS.
 
 ## OQ-17 — Swap PyMuPDF → pypdfium2 before commercial launch (AGPL)
 
 - **Default:** Replace `pymupdf` with `pypdfium2` in `niro/backend/ai/azure.py` `_data_uris_for` helper. The API surface for rasterizing PDF bytes at a given DPI is a near drop-in (`pypdfium2.PdfDocument(data) → page.render(scale=dpi/72)`). Effort ~30 min including re-running probe TEST 7.
-- **Why:** PyMuPDF is AGPL-3.0. The network-use clause triggers as soon as Niro is offered as a hosted service to real users; would otherwise force open-sourcing the entire codebase or buying Artifex's commercial license. Acceptable for ICADHI demo (academic showcase, not yet a paid service) — see D-013.
+- **Why** · PyMuPDF is available under AGPL-3.0 or a commercial license. Review licensing before distribution or hosting. See D-013.
 - **Trigger:** Any non-demo deployment with real patients OR any plan to take revenue. Whichever comes first.
 - **Affects:** `niro/backend/pyproject.toml`, `niro/backend/ai/azure.py`, `niro/probe.py`. D-013 status flips to "Locked (replaced)".
 - **Who decides:** kawsher-hridoy.

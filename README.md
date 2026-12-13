@@ -1,6 +1,6 @@
-<p align="center">
+<h1 align="center">
   <img src="docs/assets/branding/banner.png" alt="Niro · নিরো — Your health, in your own hands. HbA1c over ten sample reports." width="100%">
-</p>
+</h1>
 
 <p align="center">
   <a href="https://github.com/kawsher-hridoy/niro/actions/workflows/ci.yml"><img src="https://github.com/kawsher-hridoy/niro/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
@@ -10,15 +10,31 @@
 </p>
 
 <p align="center">
+  Designed, built, and maintained by <strong><a href="https://github.com/kawsher-hridoy">Kawsher Hridoy</a></strong>
+</p>
+
+<h2 align="center">🏆 1st Runner-Up · ICADHI 2026</h2>
+
+<p align="center">
+  <strong>Project Showcasing Competition</strong><br>
+  IEEE International Congress on AI &amp; Digital Health Innovations<br>
+  <sub>15–16 June 2026 · Daffodil International University · Dhaka, Bangladesh</sub>
+</p>
+
+**Alhamdulillah 🖤** We’re grateful to our teachers for their guidance, our teammates for their dedication, and everyone who believed in us.
+
+Competing alongside talented teams from universities across Bangladesh made this award especially meaningful. It encourages us to keep building AI tools that help people understand their health and take an active role in their care.
+
+<p align="center">
   <a href="#try-the-product">Try the product</a> ·
   <a href="#product-tour">Product tour</a> ·
   <a href="#engineering-highlights">Engineering</a> ·
   <a href="docs/README.md">Documentation</a>
 </p>
 
-# Niro · নিরো
+## About Niro
 
-**A Bangla-first personal health record for Bangladesh.** Patients can read explanations of medical reports in Bangla, compare results across visits, and choose what to share with a doctor and for how long.
+**Niro is a Bangla-first personal health record for Bangladesh.** Patients can read explanations of medical reports in Bangla, compare results across visits, and choose what to share with a doctor and for how long.
 
 In the sample record, Rahima has ten lab reports spanning 13 months. Her HbA1c falls from **9.8% to 6.1%** while her creatinine rises from **0.90 to 1.42 mg/dL**. Niro plots both measurements by report date and links them back to the original documents. Rahima can bring those changes to a doctor for review.
 
@@ -89,10 +105,8 @@ flowchart LR
 
 ## Project status
 
-Niro is a local showcase build. SMS, payment, and doctor registration checks are [simulated](docs/mocks.md). Production use would require real integrations, a clinical and privacy review, managed storage, and a review of PyMuPDF licensing ([OQ-17](docs/open-questions.md)).
+Niro runs locally as a healthcare prototype. SMS, payment, and doctor registration checks are [simulated](docs/mocks.md). Production use would require real integrations, a clinical and privacy review, managed storage, and a review of PyMuPDF licensing ([OQ-17](docs/open-questions.md)).
 
-## Author and license
-
-[Kawsher Hridoy](https://github.com/kawsher-hridoy) designed, built, and maintains the software. **Cortex Crew** presented Niro for the [IUT competition](IUT%20Project%20showcasing/).
+## License and contributions
 
 The [proprietary license](LICENSE) permits local evaluation. See [contributing](CONTRIBUTING.md) for feedback and [security reporting](SECURITY.md) for private concerns.
