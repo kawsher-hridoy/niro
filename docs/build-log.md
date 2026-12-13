@@ -411,6 +411,12 @@ Post-Phase-D iteration: user-driven fix loop. Each entry below is one approved i
 
 **Branch** · `docs/icadhi-recognition`
 
+## Day 9 — 13 December 2026 (README)
+
+- Shortened the ICADHI section to the award, event, date, and location. Kept the author credit and product navigation.
+
+**Branch** · `docs/shorten-award-section`
+
 ## Template for new entries
 
 ```markdown
