@@ -24,10 +24,6 @@ export function Topbar({
   const avatar = user.full_name.trim().charAt(0) || "ন";
 
   useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
     if (!menuOpen) return;
     const onPointerDown = (event: MouseEvent) => {
       if (!menuRef.current?.contains(event.target as Node)) {
@@ -49,7 +45,7 @@ export function Topbar({
   }
 
   return (
-    <header className="sticky top-0 z-20 border-b border-[var(--color-card-border)] bg-[var(--color-background)]/95 backdrop-blur-sm">
+    <header className={`sticky ${process.env.NEXT_PUBLIC_NIRO_DEMO === "1" ? "top-7" : "top-0"} z-20 border-b border-[var(--color-card-border)] bg-[var(--color-background)]/95 backdrop-blur-sm`}>
       <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-3 px-6">
         <button
           type="button"
@@ -129,6 +125,8 @@ function getPageTitle(pathname: string, search: SearchParamsLike) {
   if (pathname.startsWith("/access-log")) return "অ্যাক্সেস লগ";
   if (pathname.startsWith("/upload")) return "আপলোড";
   if (pathname.startsWith("/analyses/")) return "AI বিশ্লেষণ";
+  if (pathname.startsWith("/trends")) return "স্বাস্থ্য ট্রেন্ড";
+  if (pathname.startsWith("/records")) return "স্বাস্থ্য রেকর্ড";
   if (pathname === "/settings") return "সেটিংস";
   if (pathname.startsWith("/chamber/scan")) return "চেম্বার স্ক্যান";
   if (pathname === "/doctor-portal" || pathname.startsWith("/doctor-portal/dashboard")) return "ড্যাশবোর্ড";

@@ -59,7 +59,8 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=(["http://localhost:3100", "http://127.0.0.1:3100"]
+                   if get_settings().ai_provider == "demo" else ["http://localhost:3000"]),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

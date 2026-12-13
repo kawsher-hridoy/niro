@@ -145,10 +145,9 @@ def get_provider() -> AIProvider:
     if name == "azure":
         from backend.ai.azure import AzureOpenAIProvider
         _provider = AzureOpenAIProvider()
-    elif name == "claude":
-        raise NotImplementedError("ClaudeProvider not yet implemented (fallback only)")
-    elif name == "gemini":
-        raise NotImplementedError("GeminiProvider not yet implemented (fallback only)")
+    elif name == "demo":
+        from backend.ai.demo import DemoProvider
+        _provider = DemoProvider()
     else:
         raise ValueError(f"Unknown AI_PROVIDER: {name}")
     return _provider

@@ -25,10 +25,14 @@ export default function DoctorInboxPage() {
   const [loading, setLoading] = useState(true);
   const [retryTick, setRetryTick] = useState(0);
 
-  useEffect(() => {
-    let alive = true;
+  function retry() {
     setLoading(true);
     setErr(null);
+    setRetryTick((v) => v + 1);
+  }
+
+  useEffect(() => {
+    let alive = true;
     apiGet<InboxItem[]>("/doctor/inbox")
       .then((rows) => {
         if (alive) setItems(rows);
@@ -54,7 +58,7 @@ export default function DoctorInboxPage() {
         <p className="mt-1 text-sm text-[var(--color-muted)]">যাচাইয়ের অপেক্ষায় থাকা কেসগুলো।</p>
       </header>
       {loading && <ListSkeleton />}
-      {err && <InlineError message={err} onRetry={() => setRetryTick((v) => v + 1)} />}
+      {err && <InlineError message={err} onRetry={retry} />}
 
       {!loading && !err && <section className="space-y-3">
         <h2 className="text-sm font-medium uppercase tracking-wider text-[var(--color-muted)]">অপেক্ষমাণ ({toBangla(pending.length)})</h2>

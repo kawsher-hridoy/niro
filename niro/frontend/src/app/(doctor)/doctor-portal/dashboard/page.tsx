@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Clock3, LayoutDashboard, ShieldCheck, Sparkles, Stethoscope } from "lucide-react";
+import { ArrowRight, BadgeCheck, Clock3, LayoutDashboard, ShieldCheck, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiGet, ApiError, type DoctorDashboardOut } from "@/lib/api";
@@ -14,10 +14,14 @@ export default function DoctorDashboardPage() {
   const [err, setErr] = useState<string | null>(null);
   const [retryTick, setRetryTick] = useState(0);
 
-  useEffect(() => {
-    let alive = true;
+  function retry() {
     setLoading(true);
     setErr(null);
+    setRetryTick((v) => v + 1);
+  }
+
+  useEffect(() => {
+    let alive = true;
     apiGet<DoctorDashboardOut>("/doctor/dashboard")
       .then((out) => {
         if (alive) setData(out);
@@ -41,7 +45,7 @@ export default function DoctorDashboardPage() {
 
   if (loading) return <DashboardSkeleton />;
   if (err || !data) {
-    return <InlineError message={err ?? "ড্যাশবোর্ড লোড করা যায়নি।"} onRetry={() => setRetryTick((v) => v + 1)} />;
+    return <InlineError message={err ?? "ড্যাশবোর্ড লোড করা যায়নি।"} onRetry={retry} />;
   }
 
   return (

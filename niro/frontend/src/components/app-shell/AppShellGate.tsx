@@ -29,6 +29,14 @@ export function AppShellGate({
   children: ReactNode;
 }) {
   const pathname = usePathname();
+  return <RouteGate key={pathname} pathname={pathname} variant={variant}>{children}</RouteGate>;
+}
+
+function RouteGate({ pathname, variant, children }: {
+  pathname: string;
+  variant: ShellVariant;
+  children: ReactNode;
+}) {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -43,11 +51,6 @@ export function AppShellGate({
       router.replace("/signin");
       return;
     }
-
-    setLoading(true);
-    setError(null);
-    setUser(null);
-    setDashboard(null);
 
     const load = async () => {
       try {
@@ -133,7 +136,7 @@ export function AppShellGate({
               <p className="mt-1 text-sm text-[var(--color-muted)]">{error ?? "সেশন যাচাই করা যায়নি।"}</p>
               <button
                 type="button"
-                onClick={() => setRetry((n) => n + 1)}
+                onClick={() => { setError(null); setLoading(true); setRetry((n) => n + 1); }}
                 className="mt-4 inline-flex items-center rounded-lg bg-[var(--color-primary)] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--color-primary-hover)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
               >
                 আবার চেষ্টা করুন

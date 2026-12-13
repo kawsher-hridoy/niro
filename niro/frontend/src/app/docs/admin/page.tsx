@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -10,10 +11,8 @@ import {
   Edit,
   Eye,
   EyeOff,
-  Plus,
   Save,
   Trash2,
-  Upload,
   X,
 } from "lucide-react";
 import { API_BASE, loadSession } from "@/lib/api";
@@ -53,6 +52,30 @@ export default function DocsAdminPage() {
   const [editingSection, setEditingSection] = useState<DocsSection | null>(null);
   const [editingMember, setEditingMember] = useState<DocsTeamMember | null>(null);
 
+  const fetchData = useCallback(async (signal?: AbortSignal) => {
+    try {
+      const token = loadSession()?.access;
+      if (!token) return;
+
+      const headers = { Authorization: `Bearer ${token}` };
+
+      const [configRes, sectionsRes, teamRes] = await Promise.all([
+        fetch(`${API_BASE}/docs/config`, { headers, signal }),
+        fetch(`${API_BASE}/docs/sections`, { headers, signal }).catch(() => null),
+        fetch(`${API_BASE}/docs/team`, { headers, signal }).catch(() => null),
+      ]);
+
+      setConfig(await configRes.json());
+      if (sectionsRes) setSections(await sectionsRes.json());
+      if (teamRes) setTeam(await teamRes.json());
+    } catch (error) {
+      if (signal?.aborted) return;
+      console.error("Error fetching data:", error);
+    } finally {
+      if (!signal?.aborted) setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     // Check if user is admin
     const session = loadSession();
@@ -61,31 +84,13 @@ export default function DocsAdminPage() {
       return;
     }
 
-    fetchData();
-  }, [router]);
-
-  const fetchData = async () => {
-    try {
-      const token = loadSession()?.access;
-      if (!token) return;
-
-      const headers = { Authorization: `Bearer ${token}` };
-
-      const [configRes, sectionsRes, teamRes] = await Promise.all([
-        fetch(`${API_BASE}/docs/config`, { headers }),
-        fetch(`${API_BASE}/docs/sections`, { headers }).catch(() => null),
-        fetch(`${API_BASE}/docs/team`, { headers }).catch(() => null),
-      ]);
-
-      setConfig(await configRes.json());
-      if (sectionsRes) setSections(await sectionsRes.json());
-      if (teamRes) setTeam(await teamRes.json());
-    } catch (error) {
-      console.error("Error fetching data:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => void fetchData(controller.signal), 0);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [router, fetchData]);
 
   const updateConfig = async (updates: Partial<DocsConfig>) => {
     setSaving(true);
@@ -554,7 +559,7 @@ export default function DocsAdminPage() {
                     <div className="flex items-start gap-4">
                       <div className="w-16 h-16 rounded-full bg-[var(--color-accent-soft)] flex items-center justify-center overflow-hidden shrink-0">
                         {member.photo_url ? (
-                          <img
+                          <Image unoptimized width={96} height={96}
                             src={member.photo_url}
                             alt={member.full_name}
                             className="w-full h-full object-cover"

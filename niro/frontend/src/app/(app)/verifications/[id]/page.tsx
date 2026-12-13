@@ -1,27 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { use as usePromise, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { use as usePromise, useCallback, useEffect, useState } from "react";
 import { apiGet, apiPost, ApiError, type VerificationOut } from "@/lib/api";
 import { toBangla } from "@/lib/i18n";
 
 export default function VerificationDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = usePromise(params);
-  const router = useRouter();
   const [v, setV] = useState<VerificationOut | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
 
-  useEffect(() => {
-    refresh();
-  }, [id]);
-
-  function refresh() {
+  const refresh = useCallback(() => {
     apiGet<VerificationOut>(`/verifications/${id}`)
       .then(setV)
       .catch((e) => setErr(e instanceof ApiError ? JSON.stringify(e.body) : String(e)));
-  }
+  }, [id]);
+
+  useEffect(refresh, [refresh]);
 
   async function payNow() {
     setPaying(true);
@@ -37,12 +33,11 @@ export default function VerificationDetail({ params }: { params: Promise<{ id: s
   }
 
   useEffect(() => {
-    if (!v) return;
-    if (v.payment_status === "paid" && !v.review_id) {
+    if (v?.payment_status === "paid" && !v.review_id) {
       const t = setInterval(refresh, 5000);
       return () => clearInterval(t);
     }
-  }, [v?.payment_status, v?.review_id]);
+  }, [refresh, v?.payment_status, v?.review_id]);
 
   if (err && !v) return <InlineError message={err} onRetry={refresh} />;
   if (!v) return <div className="h-48 rounded-xl border border-[var(--color-card-border)] bg-[var(--color-card)] p-6 animate-pulse" />;

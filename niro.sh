@@ -2,6 +2,7 @@
 # niro.sh — control script for the Niro stack.
 #
 # Subcommands:
+#   demo        — local sample tour (no Azure account required)
 #   start       — bring up Postgres + backend + frontend (idempotent)
 #   stop        — stop backend + frontend (Postgres stays; --with-db to stop it too)
 #   restart     — stop + start
@@ -133,8 +134,8 @@ cmd_setup() {
   (cd "$BACKEND_DIR" && python -m backend.seeds.doctors) || { err "seed failed"; return 1; }
 
   if [[ ! -d "$FRONTEND_DIR/node_modules" ]]; then
-    info "Installing frontend deps (npm install)..."
-    (cd "$FRONTEND_DIR" && npm install) || { err "npm install failed"; return 1; }
+    info "Installing frontend deps (npm ci)..."
+    (cd "$FRONTEND_DIR" && npm ci) || { err "npm ci failed"; return 1; }
   fi
   ok "Frontend deps installed."
 
@@ -203,14 +204,14 @@ cmd_start() {
       return 1
     fi
     if [[ ! -d "$FRONTEND_DIR/node_modules" ]]; then
-      info "Frontend node_modules missing. Running npm install..."
-      (cd "$FRONTEND_DIR" && npm install) >> "$FRONTEND_LOG" 2>&1 \
-        || { err "npm install failed"; return 1; }
+      info "Frontend node_modules missing. Running npm ci..."
+      (cd "$FRONTEND_DIR" && npm ci) >> "$FRONTEND_LOG" 2>&1 \
+        || { err "npm ci failed"; return 1; }
     fi
     info "Starting frontend on :$FRONTEND_PORT (Turbopack)..."
     (
       cd "$FRONTEND_DIR"
-      nohup npm run dev > "$FRONTEND_LOG" 2>&1 &
+      nohup node node_modules/next/dist/bin/next dev > "$FRONTEND_LOG" 2>&1 &
       echo $! > "$FRONTEND_PID"
     )
     wait_for_port "$FRONTEND_PORT" 60 || { err "Frontend did not listen on $FRONTEND_PORT (see $FRONTEND_LOG)"; return 1; }
@@ -255,8 +256,6 @@ cmd_stop() {
     info "Frontend not running."
     rm -f "$FRONTEND_PID"
   fi
-  # Defensive: kill any straggler `next dev` processes started outside the script
-  pkill -f "next dev" 2>/dev/null || true
 
   # Backend ----------
   if is_pid_alive "$BACKEND_PID"; then
@@ -274,7 +273,6 @@ cmd_stop() {
     info "Backend not running."
     rm -f "$BACKEND_PID"
   fi
-  pkill -f "uvicorn backend.main:app" 2>/dev/null || true
 
   # Postgres (optional) ----------
   if (( with_db )); then
@@ -390,6 +388,7 @@ Usage:
   ./niro.sh <command> [args]
 
 Commands:
+  demo             Run isolated synthetic tour at http://localhost:3100 (Ctrl+C to stop).
   setup            First-time only: install Python venv + deps + frontend deps,
                    apply migrations, seed 6 doctors.
   start            Bring up Postgres + backend + frontend (idempotent).
@@ -420,6 +419,7 @@ HELP
 cmd="${1:-help}"
 shift || true
 case "$cmd" in
+  demo)    exec bash "$REPO_ROOT/niro/scripts/demo.sh" ;;
   setup)   cmd_setup "$@" ;;
   start)   cmd_start "$@" ;;
   stop)    cmd_stop  "$@" ;;

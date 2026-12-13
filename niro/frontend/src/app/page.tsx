@@ -18,7 +18,7 @@ export default function Home() {
 
 function SiteNav() {
   return (
-    <nav className="sticky top-0 z-30 border-b border-[var(--color-card-border)] bg-[var(--color-background)]/85 backdrop-blur">
+    <nav className={`sticky ${process.env.NEXT_PUBLIC_NIRO_DEMO === "1" ? "top-7" : "top-0"} z-30 border-b border-[var(--color-card-border)] bg-[var(--color-background)]/85 backdrop-blur`}>
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         <Link
           href="/"

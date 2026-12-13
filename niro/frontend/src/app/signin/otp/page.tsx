@@ -49,6 +49,16 @@ export default function OtpSignInPage() {
             </p>
           </div>
 
+          {process.env.NEXT_PUBLIC_NIRO_DEMO === "1" && (
+            <div className="space-y-3 rounded-xl bg-[var(--color-accent-soft)] p-4 text-sm">
+              <p>নমুনা অ্যাকাউন্ট বেছে নিন। ডেমো কোড <strong>123456</strong></p>
+              <div className="flex gap-3">
+                <button type="button" className="rounded-lg border bg-white px-3 py-2" onClick={() => setPhone("+88017000DEMO01")}>রোগী</button>
+                <button type="button" className="rounded-lg border bg-white px-3 py-2" onClick={() => setPhone("+88017000DOCTR1")}>ডাক্তার</button>
+              </div>
+            </div>
+          )}
+
           {error && (
             <div className="text-sm bg-red-50 border border-red-200 text-red-700 rounded-lg px-3 py-2">
               {error}

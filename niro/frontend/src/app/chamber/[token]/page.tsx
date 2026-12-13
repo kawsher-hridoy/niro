@@ -49,7 +49,8 @@ export default function PatientConfirmPage({ params }: PageProps) {
       return;
     }
     if (s.role !== "patient") {
-      setErr("শুধু রোগী অ্যাকাউন্ট QR অনুমোদন করতে পারেন।");
+      router.replace("/doctor-portal/dashboard");
+      return;
     }
   }, [router]);
 

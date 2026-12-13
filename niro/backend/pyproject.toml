@@ -12,7 +12,7 @@ dependencies = [
     "uvicorn[standard]>=0.32",
     "python-multipart>=0.0.18",
     # DB
-    "sqlalchemy>=2.0.36",
+    "sqlalchemy>=2.0.36,<2.1",
     "alembic>=1.14",
     "psycopg[binary]>=3.2",
     # Config / validation
@@ -47,15 +47,17 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-where = ["."]
-include = ["backend*"]
+where = [".."]
+include = ["backend", "backend.*"]
+namespaces = false
 
 [tool.setuptools.package-dir]
-"" = "."
+"" = ".."
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff]
 line-length = 100

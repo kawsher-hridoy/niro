@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { AlertCircle } from "lucide-react";
 import { use as usePromise, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -16,9 +15,13 @@ export default function DoctorProfilePage({ params }: { params: Promise<{ id: st
   const [retryTick, setRetryTick] = useState(0);
   const [reqLoading, setReqLoading] = useState(false);
 
+  function retry() {
+    setErr(null);
+    setRetryTick((v) => v + 1);
+  }
+
   useEffect(() => {
     let alive = true;
-    setErr(null);
     Promise.all([apiGet<DoctorProfileOut>(`/doctors/${id}`), apiGet<DocumentOut[]>("/documents")])
       .then(([dp, ds]) => {
         if (!alive) return;
@@ -51,7 +54,7 @@ export default function DoctorProfilePage({ params }: { params: Promise<{ id: st
   }
 
   if (err && !d) {
-    return <InlineError message={err} onRetry={() => setRetryTick((v) => v + 1)} />;
+    return <InlineError message={err} onRetry={retry} />;
   }
   if (!d) {
     return <div className="h-48 rounded-xl border border-[var(--color-card-border)] bg-[var(--color-card)] p-6 animate-pulse" />;

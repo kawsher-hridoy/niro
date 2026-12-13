@@ -17,10 +17,7 @@ from __future__ import annotations
 
 import os
 
-try:
-    import fitz  # PyMuPDF
-except ImportError:  # newer wheels expose the package as `pymupdf`
-    import pymupdf as fitz  # type: ignore
+import pymupdf as fitz
 
 OUT_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "test-reports")
 OUT_DIR = os.path.abspath(OUT_DIR)
