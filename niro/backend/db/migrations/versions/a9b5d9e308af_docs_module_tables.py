@@ -55,7 +55,7 @@ def upgrade() -> None:
     op.create_index(op.f('ix_pending_signups_phone'), 'pending_signups', ['phone'], unique=False)
     op.drop_index(op.f('users_email_idx'), table_name='users', postgresql_where='(email IS NOT NULL)')
 
-    # Insert default config (June 10-14, 2026 - ICADHI judging window)
+    # Preserve the original private schedule for this migration.
     op.execute("""
         INSERT INTO docs_config (id, is_public, start_datetime, end_datetime)
         VALUES (1, false, '2026-06-10 00:00:00+00', '2026-06-14 23:59:59+00')

@@ -216,7 +216,7 @@ export default function DocsPage() {
           {/* Sidebar Navigation */}
           <aside className="hidden lg:block w-64 shrink-0">
             <nav className="sticky top-24 space-y-1">
-              <NavSection title="Pitch Deck" sections={[
+              <NavSection title="প্রকল্প পরিচিতি" sections={[
                 { key: "problem", label: "Problem" },
                 { key: "solution", label: "Solution" },
                 { key: "why_now", label: "Why Now" },
@@ -252,8 +252,7 @@ export default function DocsPage() {
               </p>
               <div className="flex flex-wrap gap-3">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-50 text-green-700 rounded-full text-sm font-medium">
-                  <CheckCircle className="w-4 h-4" />
-                  Live System
+                  🏆 ICADHI ২০২৬ · প্রথম রানার-আপ
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 rounded-full text-sm font-medium">
                   <Sparkles className="w-4 h-4" />
@@ -285,7 +284,7 @@ export default function DocsPage() {
               </section>
             )}
 
-            {/* Pitch Deck Sections */}
+            {/* Product overview */}
             {["problem", "solution", "why_now", "market", "business_model", "competition", "go_to_market", "vision"].map((key) => {
               const section = sectionMap[key];
               if (!section) return null;
@@ -422,10 +421,10 @@ export default function DocsPage() {
             {/* Footer */}
             <footer className="mt-16 pt-8 border-t border-[var(--color-card-border)]">
               <div className="text-center text-sm text-[var(--color-muted)]">
-                <p>© 2026 Niro. Built for IEEE ICADHI 2026 Project Showcase.</p>
+                <p>© ২০২৬ নিরো · Kawsher Hridoy</p>
                 <p className="mt-2">
                   <Link href="/" className="text-[var(--color-primary)] hover:underline">
-                    nirobd.tech
+                    নিরোর হোমপেজ
                   </Link>
                 </p>
               </div>

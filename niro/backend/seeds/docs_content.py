@@ -21,7 +21,7 @@ def seed_docs_content():
             return
 
         sections = [
-            # YC-Style Pitch Deck Sections
+            # Product overview
             DocsSection(
                 section_key="problem",
                 title="The Problem",
@@ -135,23 +135,12 @@ The technology is ready, the market is ready, and the regulatory environment sup
             ),
             DocsSection(
                 section_key="traction",
-                title="Traction",
-                content="""**Current Status** (as of May 2026):
+                title="স্বীকৃতি ও প্রকল্পের অবস্থা",
+                content="""**ICADHI ২০২৬** — প্রজেক্ট শোকেসিং প্রতিযোগিতায় প্রথম রানার-আপ।
 
-- ✅ **MVP Built**: Full-stack application live at nirobd.tech
-- ✅ **AI Integration**: Azure OpenAI vision + Bangla generation working
-- ✅ **6 Verified Doctors**: Seeded across specialties
-- ✅ **ICADHI 2026**: Submitted to IEEE Project Showcase Track 1
+১৫–১৬ জুন ২০২৬, ড্যাফোডিল ইন্টারন্যাশনাল ইউনিভার্সিটি, ঢাকা।
 
-**Live System Metrics** (updated in real-time):
-
-*See the "Live Statistics" section below for current numbers*
-
-**Next Milestones**:
-- June 10-14: ICADHI judging window
-- June 15: Live demo (if shortlisted)
-- July 2026: Private beta with 100 patients
-- August 2026: Public launch""",
+স্থানীয় ডেমোতে নমুনা রিপোর্ট ও পূর্বনির্ধারিত উত্তর ব্যবহার করা হয়। এসএমএস, পেমেন্ট ও চিকিৎসকের নিবন্ধন যাচাইয়ের ধাপগুলো পরীক্ষামূলক।""",
                 order=6,
                 is_published=True
             ),
@@ -323,7 +312,7 @@ We're not building a telemedicine app. We're building the **operating system for
 - ✅ Health metrics tracking
 - ✅ Document chat
 
-**Phase 2 (June-July 2026)** — Beta Launch
+**Phase 2** — Beta preparation
 - [ ] Real BMDC verification API
 - [ ] bKash payment integration
 - [ ] SMS notifications
@@ -332,7 +321,7 @@ We're not building a telemedicine app. We're building the **operating system for
 - [ ] English language toggle
 - [ ] Mobile app (PWA install prompt)
 
-**Phase 3 (Aug-Dec 2026)** — Public Launch
+**Phase 3** — Proposed features
 - [ ] RAG over DGDA drug formulary
 - [ ] Drug interaction checking
 - [ ] Allergy warnings
@@ -381,7 +370,7 @@ def seed_team_members():
         # Real team members
         members = [
             DocsTeamMember(
-                full_name="Md Kawsher Ahmed",
+                full_name="Kawsher Hridoy",
                 role="Team Leader / Project Coordinator / Backend Engineer",
                 email="kawsher@hridoy.xyz",
                 photo_url=None,

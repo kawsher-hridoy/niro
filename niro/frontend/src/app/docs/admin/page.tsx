@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
-  Calendar,
   Check,
   Edit,
   Eye,
@@ -382,22 +381,9 @@ export default function DocsAdminPage() {
 
               <div className="pt-4 border-t border-[var(--color-card-border)]">
                 <h3 className="font-medium text-[var(--color-foreground)] mb-2">
-                  Quick Presets
+                  দ্রুত প্রকাশ
                 </h3>
                 <div className="flex flex-wrap gap-2">
-                  <button
-                    onClick={() =>
-                      updateConfig({
-                        is_public: true,
-                        start_datetime: "2026-06-10T00:00:00Z",
-                        end_datetime: "2026-06-14T23:59:59Z",
-                      })
-                    }
-                    className="px-3 py-2 text-sm border border-[var(--color-card-border)] rounded-lg hover:bg-[var(--color-background)] transition-colors"
-                  >
-                    <Calendar className="w-4 h-4 inline mr-1" />
-                    ICADHI Judging (June 10-14)
-                  </button>
                   <button
                     onClick={() =>
                       updateConfig({
@@ -409,7 +395,7 @@ export default function DocsAdminPage() {
                     className="px-3 py-2 text-sm border border-[var(--color-card-border)] rounded-lg hover:bg-[var(--color-background)] transition-colors"
                   >
                     <Check className="w-4 h-4 inline mr-1" />
-                    Always Public
+                    সব সময় প্রকাশ্য রাখুন
                   </button>
                 </div>
               </div>

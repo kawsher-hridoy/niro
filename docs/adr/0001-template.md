@@ -44,7 +44,7 @@ Rationale. What does this approach buy us that the alternatives don't?
 ## Revisit when
 
 A signal that would prompt us to reopen this decision. e.g.,
-*"if Azure deprecates `gpt-chat-latest` before 15 June"*.
+*"if Azure deprecates `gpt-chat-latest` in a future API version"*.
 
 ---
 
@@ -65,4 +65,4 @@ Examples of when to write an ADR:
 Examples of when NOT to write an ADR (use `decisions.md` instead):
 - Picking shadcn/ui over hand-rolled components.
 - Renaming the project.
-- Adjusting demo script timing.
+- Adjusting a UI label.

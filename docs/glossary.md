@@ -8,8 +8,8 @@ Add new entries as they come up.
 | Term | Meaning |
 |---|---|
 | **Niro** (নিরো) | Project name. From Bangla *Nirog* (নীরোগ) — "disease-free". |
-| **ICADHI** | IEEE International Congress on AI and Digital Health Innovation 2026. The competition Niro is submitted to. |
-| **DIU** | Daffodil International University. Hosts ICADHI 2026. |
+| **ICADHI** | IEEE International Congress on AI & Digital Health Innovations. Niro earned 1st Runner-Up in the 2026 Project Showcasing Competition. |
+| **DIU** | Daffodil International University. Hosted ICADHI 2026. |
 | **PWA** | Progressive Web App. Niro's frontend is a PWA, not a native app. |
 
 ## Bangla terms used in UI / docs

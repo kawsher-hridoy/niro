@@ -1,14 +1,9 @@
 ---
 name: niro
-description: Use when working on the Niro health-app codebase — implementing features, debugging the AI provider integration, reasoning about ICADHI submission constraints, or extending the current FastAPI/Next.js codebase. Reflects state as of Day-5 Fix #8 + three post-Phase-1 features: SaaS auth, app shell, patient dashboard, doctor onboarding, verified-doctor dashboard, PDF vision support, per-analysis AI chat + prompt-with-upload (D-014), and the longitudinal medical-profile layer (D-015 + D-016: report-type records, trendable health metrics, /records + /trends pages, doctor case-view metrics) are merged; iterative issue-fix loop active.
+description: Use when implementing or debugging Niro’s FastAPI, Next.js, and AI provider workflows.
 ---
 
 # Niro project skill
-
-Use this when work touches Niro (the IEEE ICADHI 2026 health app in this
-repo). Reflects state **as of Day-5 Fix #8 — Phase 1 is
-feature-complete; the user is driving an iterative issue-fix loop until
-the 27 May Phase-1 video submission**.
 
 ## What Niro is in one sentence
 
@@ -20,30 +15,13 @@ System design: `DESIGN.md` (root).
 Engineering memory loaded automatically: `CLAUDE.md` (root).
 Live engineering docs: `docs/` folder.
 
-## Current Phase status
+## Current project status
 
-| Phase | Status |
-|---|---|
-| A — Foundation | ✅ Merged (PR #1) |
-| B — AI integration + upload path | ✅ Merged (PR #2) |
-| C — Profile + verification + doctor portal | ✅ Merged (PR #3) |
-| D — Chamber QR + browser PDF + polish | ✅ Merged (PR #4) |
-| **Day 5 — iterative issue fixes** | 🔧 **Active** — Fix #1 landing, Fix #2 SaaS auth, Fix #3 app shell/dashboard, Fix #4 doctor onboarding/dashboard, Fix #8 PDF vision support merged; **Features: D-014 document chat (PR #8), D-015 + D-016 health-records + trends (commit 5f853a4) merged** |
-| **E — Video submission** | ⏳ **User action** — record + upload by 27 May |
-| F — Live-demo polish + VPS deploy | Conditional on 30 May shortlist |
-| G — Demo day | 15 June |
-
-`main` has the D-014 document-chat feature merged (PR #8, squashed as
-`0a9bc7a`) on top of the Day-5 fixes.
-Read `docs/build-log.md` Day 4 first, then Day 5 for the active fix loop.
-
-**Active workflow plan:** `/home/l0minex/.claude/plans/twinkly-inventing-pebble.md` v2.0
-(branch-per-issue → squash-merge after user approval → Day-5 log entry).
+Read the latest entries in `docs/build-log.md`. The local tour runs with `./niro.sh demo` and uses synthetic reports. See `docs/testing.md` for the automated checks.
 
 ## Key constraints
 
-1. **Phase-1 video deadline: 27 May 2026.** Final demo: 15 June 2026.
-   Code freeze for Phase 1 already past — only bug fixes from here.
+1. Work on a branch per issue and squash-merge after user approval.
 2. **AI never gives final medical advice.** Only extracts, explains, flags.
 3. **Bangla is the default output language.** Bangla numerals (২৪৫) via
    `lib/i18n.ts toBangla()`.
@@ -57,14 +35,13 @@ Read `docs/build-log.md` Day 4 first, then Day 5 for the active fix loop.
 
 | ID | Decision | Status |
 |---|---|---|
-| D-001 | Submit to ICADHI Track 1 — Telemedicine | Locked |
 | D-002 | Keep DESIGN.md intact, add docs/ alongside | Locked |
 | D-003 | FastAPI + Next.js (16) + Postgres (+ future pgvector) | Locked |
 | D-004 | Azure OpenAI `gpt-chat-latest` as primary | Locked, provider-abstracted |
 | D-005 | Project name = Niro | Locked |
 | D-006 | Phase A docs-skeleton-first | Done |
 | D-007 | `postgres:16.3-alpine3.20` for Phase A; pgvector deferred | Provisional |
-| D-008 | Sync SQLAlchemy 2.0 (not async) | Locked for ICADHI |
+| D-008 | Sync SQLAlchemy 2.0 (not async) | Locked |
 | D-009 | OTP storage: `sha256(salt:code)` (not bcrypt) | Locked |
 | D-010 | PDF export via browser `window.print()` (not WeasyPrint) | Locked for Phase 1 |
 | D-011 | Landing `/` is a full marketing site, light-mode only; `DisclaimerBanner` removed | Locked for Phase 1 |
@@ -81,7 +58,6 @@ Adding new D-NNN: append to `docs/decisions.md`. Load-bearing decisions also nee
 - **Provider:** Azure OpenAI, deployment `gpt-chat-latest` (Preview, retires 5 Aug 2026).
 - **Endpoint:** `https://ai-for-security.services.ai.azure.com/openai/v1`
 - **Auth header:** `Authorization: Bearer <key>` — **not** `api-key: <key>`. The v1 compatibility endpoint uses Bearer.
-- **Account caveat:** under user's own Gmail Azure subscription; fine for ICADHI; migrate to org account post-final.
 - **Capability probe:** `niro/probe.py`. Last result: 6/6 PASS, latency 1.27s small calls. **TEST 7** added in Fix #8 covers the PDF round-trip (`sample_rx.png` → in-memory PDF → PyMuPDF rasterize → vision call); requires the optional `pymupdf` dep.
 - **Latency reality:**
   - Bangla text generation: ~1-3s
@@ -256,5 +232,4 @@ export default function Page({ params }: PageProps) {
 ## When this skill is NOT helpful
 
 - Generic Python / Next.js questions
-- ICADHI registration / submission portal questions (done)
 - Pre-Niro AI provider research (decided — Azure OpenAI)

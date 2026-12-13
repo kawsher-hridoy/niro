@@ -66,8 +66,13 @@ real_lab*.png
 .claude/tool-results/
 .claude/*.log
 
-# Large third-party event rulebook (7.5 MB, no work attached yet) — commit deliberately if ever needed
-5th-data-science Summit 26/
+# Local project presentations and event materials
+/5th-data-science Summit 26/
+/Niro_presentation.mp4
+/* Project showcasing/
+/*-ai-buildfest/
+/ProjectShowcasing_*
+/ProjectShowcase_*
 
 # Isolated local demo, browser captures and alternate virtual environments
 .niro-demo/

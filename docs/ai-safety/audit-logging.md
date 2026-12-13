@@ -8,8 +8,7 @@ The `audit_log` table schema lives in [`DESIGN.md §3`](../../DESIGN.md#3-data-m
 ## Why audit log matters
 
 1. **Compliance:** DPA 2023 requires a record of who accessed what when.
-2. **Trust signal for the demo:** showing judges the audit screen
-   demonstrates the consent + transparency story.
+2. **Transparency** · Patients can see which doctor accessed their record and when.
 3. **Forensics:** if anything goes wrong, the audit log is the source of truth.
 
 ## Two log tables — don't confuse them

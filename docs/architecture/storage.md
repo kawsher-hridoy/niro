@@ -14,7 +14,7 @@
 | Thumbnails | Same as blobs, suffix `.thumb.jpg` | B |
 | DGDA formulary embeddings | pgvector table `drug_kb_embeddings` | C / F |
 | Sessions | Postgres `sessions` table | B |
-| Rate limits | In-memory (single process) for MVP; Redis post-final | F |
+| Rate limits | In-memory (single process) for MVP; Redis under consideration | F |
 
 ## Blob layout
 

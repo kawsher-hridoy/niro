@@ -1,9 +1,6 @@
 # Niro — System Design Dossier
 
-> Generated against the brief in `DESIGN_PROMPT.md`.
-> Status: design complete; ready for implementation.
-> Authors should treat this as the source of truth. If you change scope,
-> update this file and `PROJECT.md` together.
+> This document records the original design, including proposed infrastructure and security controls. See the [architecture overview](docs/architecture/overview.md) for the running application and [development boundaries](docs/mocks.md) for simulated integrations.
 
 ---
 
@@ -13,7 +10,7 @@ Niro is a **single-VPS, three-tier web application** with a stateless
 FastAPI backend, a Next.js 15 PWA frontend (patient + doctor + chamber
 flows in one app), PostgreSQL+pgvector for storage, and a single
 external dependency: Azure OpenAI. Everything else (BMDC registry,
-bKash, SMS/IVR) is **mocked** for Phase 1 and integrated post-final.
+bKash, SMS/IVR) is **mocked** in the prototype.
 
 ```
                            ┌──────────────────────────────┐
@@ -52,7 +49,7 @@ bKash, SMS/IVR) is **mocked** for Phase 1 and integrated post-final.
 
 **Why this shape:**
 
-- One process per concern, no microservices. We are 23 days from a demo.
+- One process per concern, no microservices.
 - The frontend is a single PWA with three route groups, not three apps,
   because shipping one is easier than shipping three.
 - AI is the only external network hop in the hot path. Everything else
@@ -70,10 +67,10 @@ bKash, SMS/IVR) is **mocked** for Phase 1 and integrated post-final.
 | **AIProvider** | Abstracting the AI vendor, structured prompts, JSON enforcement, confidence scoring, retry, fallback | Knowing about patients or business rules | Stateless |
 | **ConsentGuard** | Yes/no on "may doctor D see patient P's data X right now"; logs every check | Enforcing in the UI — UI is advisory; DB queries call the guard | Pure function over DB |
 | **AuditWriter** | Append-only insertions into `audit_log`; one row per AI call and per doctor view | Reads, deletes, mutations | Pure append |
-| **BMDCVerifier (mock)** | Returns `{verified: bool, qualifications: [...]}` for a BMDC #; mocked to seeded list in Phase 1 | Real registry integration | Replace with HTTP client post-final |
-| **PaymentGateway (mock)** | Initiates payment, polls, returns transaction_id; bKash sandbox in Phase 2 | Refunds, disputes | Replace post-final |
+| **BMDCVerifier (mock)** | Returns `{verified: bool, qualifications: [...]}` for a BMDC #; mocked to seeded list in Phase 1 | Real registry integration | Replace with HTTP client in a later release |
+| **PaymentGateway (mock)** | Initiates payment, polls, returns transaction_id; bKash sandbox in Phase 2 | Refunds, disputes | Replace in a later release |
 | **PostgreSQL** | All structured data including documents.meta, analyses.json, audit_log | Files themselves | Single instance, daily backups |
-| **Blob store** | Encrypted document bytes (originals + thumbnails) | Metadata | Local FS in MVP; S3-compatible post-final |
+| **Blob store** | Encrypted document bytes (originals + thumbnails) | Metadata | Local FS in MVP; S3-compatible in a later release |
 | **Azure OpenAI** | Vision + structured output + Bangla generation + tool calls | Anything that needs durability | Vendor-managed |
 
 ---
@@ -485,7 +482,7 @@ fallback.
 
 | Concern | Approach |
 |---|---|
-| **Patient auth** | Phone + SMS OTP. SMS via mock in dev; SSL Wireless / BulkSMSBD post-final. JWT access 1h, refresh 30d. Refresh rotation on use. |
+| **Patient auth** | Phone + SMS OTP. SMS via mock in dev; SSL Wireless / BulkSMSBD in a later release. JWT access 1h, refresh 30d. Refresh rotation on use. |
 | **Doctor auth** | Same OTP, plus device binding: first login captures device fingerprint (SHA256), stored in `doctor_profiles.device_id_hash`. Subsequent logins must match or trigger re-verification. WebAuthn passkey for biometric on supported devices. |
 | **Admin auth** | Manual seeding only; not exposed via signup. |
 | **Encryption at rest** | Postgres on a LUKS-encrypted volume. PHI-marked columns additionally column-encrypted via `pgcrypto` with a master key in env (rotated separately). Blob store directory is encrypted with `gocryptfs` or `age` per file. |
@@ -495,7 +492,7 @@ fallback.
 | **Audit log integrity** | `audit_log` is append-only at the application layer; the DB role used by the app has `INSERT, SELECT` but not `UPDATE, DELETE`. A nightly job copies new rows to an offline log file with rolling hash for tamper evidence (Phase 2). |
 | **DPA 2023 — deletion** | `DELETE /me` cascades through FK; blob storage purged by background worker. Tombstone row in `audit_log` records the event without PHI. |
 | **DPA 2023 — export** | `GET /me/export` returns a ZIP: profile JSON + all documents + all analyses + access log + audit log filtered to this patient. |
-| **Incident playbook** | Stored in `docs/runbook.md` (post-final). Phase 1: only the `revoke_all_consents(patient_id)` admin script exists for emergency. |
+| **Incident playbook** | Stored in `docs/runbook.md` (in a later release). Phase 1: only the `revoke_all_consents(patient_id)` admin script exists for emergency. |
 
 ### Doctor identity at chamber
 
@@ -589,7 +586,7 @@ render correctly. Test on Chrome Android, iOS Safari, Firefox.
 | Thumbnails | Same as blobs, suffix `.thumb.jpg` | Generated on upload by background task |
 | DGDA formulary embeddings | pgvector table `drug_kb_embeddings` | Avoids running a separate vector DB |
 | Sessions | Postgres `sessions` table | One less moving part than Redis for the demo |
-| Rate limits | In-memory (single process) for MVP; Redis post-final | Demo only has one box; no need |
+| Rate limits | In-memory (single process) for MVP; Redis in a later release | Demo only has one box; no need |
 
 **Blob layout:**
 ```
@@ -612,7 +609,7 @@ verifies on GET `/blob/...`.
 |---|---|---|
 | Structured logs | `structlog` → JSON to stdout, captured by `journalctl` | INFO: route + user_role + status; WARN: 4xx; ERROR: 5xx + traceback |
 | Metrics | Prometheus `/metrics` endpoint (optional Phase 2) | Request count, latency P50/P95, AI call count + cost |
-| Tracing | None for Phase 1 | Add OpenTelemetry post-final if needed |
+| Tracing | None for Phase 1 | Add OpenTelemetry in a later release if needed |
 | Errors | Sentry (free tier) | Captures unhandled exceptions; PII scrubbing on |
 | AI cost | Daily script reads `audit_log`, sums tokens × Azure unit cost | Posted to Slack/console |
 
@@ -668,272 +665,23 @@ systemd units:
 **TLS:** Caddy handles auto-renewal. **Domain:** any cheap `.site` is fine.
 
 **Backups:** nightly `pg_dump | age -r <recipient>` → B2 bucket. 7-day
-retention. Restore tested at least once before demo day.
+retention. Verify restoration before relying on backups.
 
 ---
 
 ## 11. Testing Strategy
 
-For a 23-day window, we test **what would lose us the demo if it broke.**
+The [test guide](docs/testing.md) lists the commands used by CI. Provider tests check the medical advice policy, PDF page limits, metric labels, and date-based trends. Integration tests run against a migrated PostgreSQL database and verify the synthetic patient and doctor workflows, including expired and revoked consent.
 
-| Test type | Coverage | Tool |
-|---|---|---|
-| AI golden tests | 5 fixed `(image, expected_keys)` pairs run on CI | pytest |
-| Contract tests | `analyze_document` returns valid `DocumentAnalysis` for golden inputs | pytest + JSON schema |
-| Consent guard unit tests | Every guard rule has a yes/no test | pytest |
-| Audit writer integration test | Every AI call writes exactly one audit row | pytest + testcontainers postgres |
-| Frontend smoke test | Login → upload → analyze → view result works in headless Chromium | Playwright, ~3 scenarios only |
-| Manual demo dry-run | The full 5-min demo script run once daily after 1 June | human |
+The [manual smoke test](docs/dev-setup.md#7-smoke-test) covers the browser experience. Live model quality requires separate clinical evaluation.
 
-**What we skip:** E2E test coverage, load tests, fuzz tests,
-accessibility tests beyond manual checks. These are Phase 3.
+## 12. Risks and open questions
 
----
-
-## 12. Phased Build Plan
-
-**Assumption:** team of 1–3 people. Tanvir (TL) does backend + AI;
-optional teammate A does frontend; optional teammate B does design +
-content. If solo, halve frontend ambitions and lean on shadcn/ui
-defaults.
-
-### Phase 1 — Build the video submission
-
-#### Day 1 — Friday 23 May (today, late evening) — ~4h
-
-- [ ] Register team on ICADHI site (Tk 300, deadline today).
-- [ ] Rotate Azure key, put in `.env`.
-- [ ] `docker compose up -d postgres`.
-- [ ] Scaffold FastAPI: `main.py`, routers stub, Alembic init, first
-      migration with `users` + `documents` tables.
-- [ ] Scaffold Next.js: `create-next-app niro/frontend --typescript --tailwind --app`.
-- [ ] Confirm `probe.py` still passes against `gpt-chat-latest`.
-
-**Exit:** `docker compose up` runs cleanly. `GET /api/v1/health`
-returns 200. `localhost:3000` shows Next.js placeholder.
-
-**Don't do:** auth, UI polish, real prompts.
-
----
-
-#### Day 2 — Saturday 24 May — full day (~8h)
-
-- [ ] Migrations: all remaining tables from §3.
-- [ ] `AIProvider` interface + `AzureOpenAIProvider` impl + prompt
-      module (Bangla prescription + lab prompts).
-- [ ] `AuditWriter` + `ConsentGuard` services with unit tests.
-- [ ] Endpoints: `/auth/otp/*` (mock OTP code = `123456` in dev),
-      `/documents` (upload), `/analyses` (sync call to AzureProvider).
-- [ ] Storage: local blob writer with sha256.
-- [ ] Frontend: `(auth)/signin` + `(auth)/verify` + `(patient)/home`
-      + `(patient)/upload` + `(patient)/analyses/[id]`.
-- [ ] Bangla font setup; disclaimer banner global component.
-- [ ] First end-to-end happy path: phone → OTP → upload prescription
-      → see Bangla analysis.
-
-**Exit:** record a 30s clip of the happy path. If it doesn't feel
-right, ditch the frontend for tonight and fix tomorrow — backend
-correctness comes first.
-
-**Don't do:** doctor portal, consent UI, payment.
-
----
-
-#### Day 3 — Sunday 25 May — full day (~8h)
-
-- [ ] History-aware analysis: pass last 3 analyses as context in the
-      prompt; show "AI noticed X from your past visit" in UI.
-- [ ] Timeline view with chronological entries.
-- [ ] Consent flow: `POST /consents`, `ConsentDialog` component,
-      time-bound expiry. Access log endpoints.
-- [ ] Doctor portal stub: seed 6 doctor profiles via SQL, `/doctor/inbox`,
-      `/doctor/cases/[id]` (consent-gated load of case summary).
-- [ ] `prepare_case_summary()` AIProvider method.
-- [ ] Verification request: `POST /verifications` with mock
-      `payment_status='paid'` after a 2s delay.
-
-**Exit:** patient can request a review, doctor sees AI case summary
-+ scrollable history, writes a review, patient sees it back in
-their timeline.
-
-**Don't do:** chamber, directory search, BMDC verification.
-
----
-
-#### Day 4 — Monday 26 May — full day (~8h)
-
-- [ ] Chamber QR flow: doctor `/chamber` page shows QR; patient app
-      scans (use `react-zxing` or `qr-scanner`); patient picks scope
-      + duration; doctor's tablet view loads profile.
-- [ ] Doctor writes new prescription back to patient profile via
-      `POST /chamber/session/{id}/prescription`.
-- [ ] Doctor directory page with seeded data + simple search.
-- [ ] PDF export of analysis via `weasyprint` or `playwright` print.
-- [ ] Access log + audit log views.
-- [ ] **Buffer:** any feature that ran long from Day 2/3.
-
-**Exit:** full Phase-1 flow works end-to-end on at least one
-device. Internal demo to yourself at end of day.
-
----
-
-#### Day 5 — Tuesday 27 May — submission day (~4h then submit)
-
-- [ ] Final bug bash on the demo path. **Add no new features.**
-- [ ] Record the **90-second Phase-1 video** following §13 script.
-- [ ] Write the proposal text per ICADHI rules.
-- [ ] Submit before EOD.
-
-**Hard rule:** by 12:00, the build is frozen.
-
----
-
-### Phase 2 — Build for the live final (if shortlisted)
-
-#### Wed 27 May — Sat 30 May (waiting for selection result)
-
-- [ ] Rest a day. Then start polish on a `polish/*` branch.
-- [ ] Write Playwright smoke tests.
-- [ ] Real BMDC verification: HTTP client + 24h cache.
-- [ ] bKash sandbox integration (or commit to mock if sandbox is slow).
-- [ ] Visual polish: dark-mode shell, better empty states, accessibility.
-
-#### Sun 31 May — Wed 4 June (if shortlisted on 30 May)
-
-- [ ] Deploy to VPS. Caddy + Let's Encrypt + systemd units.
-- [ ] Onboard one real MBBS friend/relative as a doctor account for
-      live demo response.
-- [ ] Backup script tested end-to-end with a restore.
-- [ ] Practice demo script daily.
-
-#### Thu 5 June — final registration
-
-- [ ] Register for final phase per ICADHI.
-
-#### Fri 6 — Sat 14 June
-
-- [ ] Daily 5-min demo dry-runs (timed).
-- [ ] One stress test: 10 simultaneous uploads to confirm no falls.
-- [ ] Prepare slides (max 5) for the verbal pitch.
-- [ ] Pre-flight checklist (§14 risk register).
-
-#### Sun 15 June — demo day
-
-- [ ] Arrive 90 minutes early. Set up. Run pre-flight checklist.
-- [ ] Demo. Don't change anything between morning rehearsal and demo.
-
----
-
-## 13. Demo Script
-
-### Phase-1 video — 90 seconds
-
-> Filmed as a single screen-recording of the patient app + a brief cut
-> to the doctor's tablet. Voice-over in Bangla with English captions.
-
-| t | Visual | Voice-over (Bangla) |
-|---|---|---|
-| 0:00 | Niro logo + tagline | "নিরো — আপনার স্বাস্থ্য, আপন হাতে।" |
-| 0:05 | Patient home, timeline showing 3 past entries | "রহিমা'র পুরো মেডিকেল হিস্ট্রি — সব এক জায়গায়।" |
-| 0:12 | Tap upload, pick prescription photo | "নতুন প্রেসক্রিপশন আপলোড করুন।" |
-| 0:18 | AI analyzes, shows structured meds + Bangla explanation + red flags | "AI ৩ সেকেন্ডে বুঝিয়ে দিল।" |
-| 0:30 | Cross-reference card: "আপনি জানুয়ারিতে Metformin-এ ছিলেন; এই নতুন প্রেসক্রিপশনে Glimepiride যোগ হয়েছে — সতর্কতা।" | "শুধু এই প্রেসক্রিপশন না — আপনার পুরো হিস্ট্রি দেখে AI সতর্ক করল।" |
-| 0:42 | Tap "Request Verification", pick Dr. Bijoy, share "full history, 24h" | "ডাঃ বিজয়কে যাচাই করতে বলুন। মাত্র ৪০০ টাকায়।" |
-| 0:55 | Cut to doctor tablet — AI case summary loaded | "ডাক্তার পান AI-তৈরি case summary, ৫ মিনিটে সিদ্ধান্ত।" |
-| 1:10 | Patient access log: "Dr. Bijoy viewed your profile at 2:34 PM" | "প্রতিটি অ্যাক্সেস log হয়। গোপনীয়তা সম্পূর্ণ আপনার হাতে।" |
-| 1:20 | Niro logo + "AI-Driven Telemedicine · IEEE ICADHI 2026" | "নিরো — বাংলাদেশের প্রথম রোগী-নিয়ন্ত্রিত মেডিকেল রেকর্ড।" |
-| 1:30 | End | — |
-
-### Phase-2 live demo — 5 minutes
-
-| min | What happens |
+| Risk | Current behavior and remaining work |
 |---|---|
-| 0:00–0:30 | Verbal pitch: the problem, the pitch line, three pillars. |
-| 0:30–2:00 | Patient flow live: upload a real prescription a judge brings, see Bangla output, history cross-reference. |
-| 2:00–3:00 | Request verification → doctor (your MBBS friend, on call) responds within 90s; show response landing back in the patient timeline. |
-| 3:00–4:00 | Chamber flow: switch to tablet UI, generate QR, patient app scans, consent dialog, doctor sees profile, writes a fake prescription. |
-| 4:00–4:30 | Show access log + audit trail. The trust differentiator. |
-| 4:30–5:00 | Close: market, white space, roadmap, ask. |
+| Incorrect extraction | Compare values with the original file. Policy checks flag some prohibited advice. Clinical review is still required. |
+| Inappropriate access | Doctor reads require a time-bound grant. The test suite checks that restarting the tour does not restore access after expiry or revocation. |
+| External dependencies | Review the [simulated integrations](docs/mocks.md) and [licensing and deployment questions](docs/open-questions.md) before considering a rollout. |
+| Bangla rendering | The frontend bundles Noto Sans Bengali. Check medical values and conjuncts in desktop and mobile browsers. |
 
-**Hard rules for demo day:**
-- Never type live unless the keyboard is the demo. Pre-fill everything.
-- Have a fallback recorded video on your phone in case the network dies.
-- The MBBS friend is on a video call in another room, watching for the
-  trigger; can also be pre-recorded if their availability is risky.
-
----
-
-## 14. Risk Register
-
-| # | Risk | L | I | Owner | Mitigation |
-|---|---|---|---|---|---|
-| 1 | Azure model deployment revoked (account owner removes access) | M | H | TL | `AIProvider` abstraction; have Anthropic + Gemini API keys ready in `.env`; flip env var |
-| 2 | AI returns hallucinated dosage that judges spot | L | H | AI eng | Banned-phrase linter; confidence threshold; UI says "AI-extracted, confirm with doctor" |
-| 3 | Content filter refuses medical document mid-demo | L | H | AI eng | Probe pre-clears typical content; have a different deployment as backup |
-| 4 | bKash sandbox slow/broken | M | M | BE | Phase 1: mock with a fake 2s `payment_status='paid'`; Phase 2: mock if sandbox is flaky on demo day |
-| 5 | Compounder logs into doctor account | L | M | BE | Device binding + biometric; Phase 1 acceptable to mention as a planned control |
-| 6 | Network failure during live demo | M | H | TL | Local-only fallback: backend runs on demo laptop; tethered hotspot ready; pre-recorded video on phone |
-| 7 | Judges ask "what if AI is wrong" | H | M | TL | Answer ready: "AI never gives final advice; flags concerns; confidence-gated; humans verify the high-stakes cases. Here's the audit log." |
-| 8 | BMDC verification API rate-limit / outage | L | L | BE | Cache results 24h; Phase 1 entirely mocked |
-| 9 | Bangla typography breaks on judge's browser | L | M | FE | Self-host Noto Sans Bengali; test on Chrome+Safari+Firefox before demo |
-| 10 | Solo developer burnout in 23-day window | H | H | TL | Cut Day-3/Day-4 features ruthlessly; chamber QR is the only "wow" beyond pillar 1; if running behind, mock the chamber flow rather than build it real |
-
----
-
-## 15. Open Questions (with my default answer)
-
-1. **Team size — solo or 2-3?**
-   *Default:* assume solo unless told otherwise; that shapes the plan.
-2. **Real MBBS doctor for the live demo?**
-   *Default:* recruit a friend by 30 May; have a pre-recorded fallback.
-3. **Bangla TTS — Phase 1 or Phase 2?**
-   *Default:* Phase 2. Skip in Phase 1; the video has voice-over instead.
-4. **Use shadcn/ui for components or hand-roll?**
-   *Default:* shadcn/ui. We don't have time to hand-roll modals,
-   dialogs, drawers, toasts.
-5. **PWA install prompt — required for Phase 1 demo?**
-   *Default:* no; just ensure it works as a normal mobile web app.
-6. **Doctor onboarding — open signup or admin-only seeded list for
-   Phase 1?**
-   *Default:* admin-only seeded list. Six seeded doctors is enough
-   for the demo. Open signup is post-final.
-7. **Real BMDC integration before 27 May?**
-   *Default:* no; mocked with seeded `verified=true` rows.
-8. **Where do we get a real handwritten prescription image for the
-   video shoot?**
-   *Default:* ask 2 family members for their prescriptions and use
-   the cleanest with verbal consent.
-
----
-
-## TL;DR — top 5 decisions
-
-1. **Web-first PWA, single Next.js app with three route groups.** No
-   native apps before ICADHI. One codebase, one deploy, one tested
-   surface.
-2. **Single VPS with docker-compose locally, Caddy + systemd in prod.**
-   No Kubernetes, no microservices, no message queue.
-3. **All AI calls go through `AIProvider` interface; Azure is the
-   default; Claude + Gemini are plug-in fallbacks via env var.**
-4. **Consent enforced at the data-access layer via `ConsentGuard`, not
-   in the UI.** Audit log is a first-class entity, designed before any
-   feature writes to it.
-5. **Phase-1 scope is frozen as of today.** Anything not in §12's
-   Day-1-through-Day-5 task list is a v1.1 idea, not a build item.
-
----
-
-## STOP-AND-ASK — must answer before coding starts
-
-- **Will you build solo or with teammates?** (Affects Day 2–4 split.)
-- **Do you have a willing MBBS contact for the live demo on 15 June?**
-- **Is the leaked Azure key being rotated tonight?** (Yes/no — if no,
-  it changes our deployment plan because the current key may die.)
-- **Are you comfortable mocking bKash for Phase 1 and integrating
-  real bKash post-final?** (We strongly recommend yes.)
-- **What's your domain name?** (Needed for Caddy + TLS setup.)
-
----
-
-*Document version: 1.0 — 23 May 2026. Companion to PROJECT.md and
-DESIGN_PROMPT.md. Engineering memory in CLAUDE.md.*
+See [engineering decisions](docs/decisions.md) for the implementation history and [product specification](PROJECT.md) for the longer-term scope.
