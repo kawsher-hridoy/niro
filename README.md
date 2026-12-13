@@ -21,10 +21,6 @@
   <sub>15–16 June 2026 · Daffodil International University · Dhaka, Bangladesh</sub>
 </p>
 
-**Alhamdulillah 🖤** We’re grateful to our teachers for their guidance, our teammates for their dedication, and everyone who believed in us.
-
-Competing alongside talented teams from universities across Bangladesh made this award especially meaningful. It encourages us to keep building AI tools that help people understand their health and take an active role in their care.
-
 <p align="center">
   <a href="#try-the-product">Try the product</a> ·
   <a href="#product-tour">Product tour</a> ·
