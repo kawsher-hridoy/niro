@@ -35,7 +35,7 @@ export default function AnalysisChat({ analysisId }: { analysisId: string }) {
   }, [analysisId]);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (sending) endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length, sending]);
 
   async function send() {
@@ -82,7 +82,7 @@ export default function AnalysisChat({ analysisId }: { analysisId: string }) {
       <div className="mt-4 flex max-h-96 flex-col gap-3 overflow-y-auto">
         {loaded && messages.length === 0 && (
           <p className="py-6 text-center text-sm text-[var(--color-muted)]">
-            যেমন: “এই ওষুধগুলো কি একসাথে নিরাপদ?”
+            {process.env.NEXT_PUBLIC_NIRO_DEMO === "1" ? "এই রিপোর্টে HbA1c কত?" : "এই রিপোর্টে কোন মানগুলো রেফারেন্স সীমার বাইরে?"}
           </p>
         )}
         {messages.map((m) => (

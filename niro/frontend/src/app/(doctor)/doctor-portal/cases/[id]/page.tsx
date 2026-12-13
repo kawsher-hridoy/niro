@@ -16,9 +16,13 @@ export default function CaseReviewPage({ params }: { params: Promise<{ id: strin
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
+  function retry() {
+    setErr(null);
+    setRetryTick((v) => v + 1);
+  }
+
   useEffect(() => {
     let alive = true;
-    setErr(null);
     apiGet<CaseView>(`/doctor/cases/${id}`)
       .then((data) => {
         if (alive) setC(data);
@@ -48,7 +52,7 @@ export default function CaseReviewPage({ params }: { params: Promise<{ id: strin
     }
   }
 
-  if (err && !c) return <InlineError message={err} onRetry={() => setRetryTick((v) => v + 1)} />;
+  if (err && !c) return <InlineError message={err} onRetry={retry} />;
   if (!c) return <div className="h-64 rounded-xl border border-[var(--color-card-border)] bg-[var(--color-card)] p-6 animate-pulse" />;
 
   return (

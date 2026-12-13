@@ -146,12 +146,12 @@ export function Sidebar({
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-40 w-64 border-r border-[var(--color-card-border)] bg-[var(--color-card)] transition-transform duration-200 ease-out md:translate-x-0 ${
+      className={`fixed ${process.env.NEXT_PUBLIC_NIRO_DEMO === "1" ? "top-7" : "top-0"} bottom-0 left-0 z-40 w-64 border-r border-[var(--color-card-border)] bg-[var(--color-card)] transition-transform duration-200 ease-out md:translate-x-0 ${
         open ? "translate-x-0" : "-translate-x-full"
       }`}
     >
       <div className="flex h-full flex-col">
-        <div className="flex items-center justify-between border-b border-[var(--color-card-border)] px-5 py-5">
+        <div className="flex items-center justify-between border-b border-[var(--color-card-border)] px-5 h-16 shrink-0">
           <Link
             href={brandHref}
             className="text-2xl font-bold tracking-tight text-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2 rounded-sm"
@@ -179,7 +179,7 @@ export function Sidebar({
                   href={item.href}
                   onClick={onClose}
                   aria-current={active ? "page" : undefined}
-                  className={`flex flex-col items-start gap-1 rounded-lg p-2 text-sm transition focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2 ${
+                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2 ${
                     active
                       ? "bg-[var(--color-accent-soft)] font-medium text-[var(--color-primary)]"
                       : "text-[var(--color-foreground)] hover:bg-[var(--color-accent-soft)]"

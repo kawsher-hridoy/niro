@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
+from backend.config import get_settings
 from backend.db.models import Document, User
 from backend.db.session import get_db
 from backend.services import audit, consent, storage
@@ -61,6 +62,12 @@ async def upload(
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "empty file")
     if len(data) > _MAX_SIZE:
         raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "file too large")
+
+    if get_settings().ai_provider == "demo":
+        from backend.ai.demo import UNSUPPORTED, sample_index
+
+        if mime != "image/png" or kind != "lab_report" or sample_index(data) is None:
+            raise HTTPException(422, UNSUPPORTED)
 
     document_id = uuid.uuid4()
     storage_key, sha = storage.write_blob(

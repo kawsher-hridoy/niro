@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authApi, parseAuthError, saveSession } from "@/lib/api";
@@ -118,12 +119,12 @@ function VerifyForm() {
     <main className="flex-1 flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <div className="text-center mb-6">
-          <a
+          <Link
             href="/"
             className="text-2xl font-bold tracking-tight text-[var(--color-primary)]"
           >
             নিরো
-          </a>
+          </Link>
         </div>
         <form
           onSubmit={submit}

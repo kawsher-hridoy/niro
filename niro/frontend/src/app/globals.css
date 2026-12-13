@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  --font-bangla: "Noto Sans Bengali Variable";
   --color-background: #fafaf7;
   --color-foreground: #1a1f1c;
   --color-primary: #0f7b4a;

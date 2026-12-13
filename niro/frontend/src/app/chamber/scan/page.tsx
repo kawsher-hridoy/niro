@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { loadSession } from "@/lib/api";
@@ -11,7 +11,6 @@ export default function PatientScanPage() {
   const router = useRouter();
   const [err, setErr] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>("ক্যামেরা চালু করা হচ্ছে...");
-  const startedRef = useRef(false);
 
   useEffect(() => {
     const s = loadSession();
@@ -20,12 +19,9 @@ export default function PatientScanPage() {
       return;
     }
     if (s.role !== "patient") {
-      setErr("শুধু রোগী অ্যাকাউন্ট QR স্ক্যান করতে পারেন।");
-      setInfo(null);
+      router.replace("/doctor-portal/dashboard");
       return;
     }
-    if (startedRef.current) return;
-    startedRef.current = true;
 
     let stopped = false;
     let scanner: { stop: () => Promise<void>; clear: () => void } | null = null;
@@ -33,6 +29,7 @@ export default function PatientScanPage() {
     (async () => {
       try {
         const mod = await import("html5-qrcode");
+        if (stopped) return;
         const { Html5Qrcode } = mod as typeof import("html5-qrcode");
         const inst = new Html5Qrcode("niro-qr-reader");
         scanner = inst as unknown as typeof scanner;

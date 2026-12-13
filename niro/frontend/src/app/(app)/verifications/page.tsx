@@ -19,10 +19,14 @@ export default function VerificationsPage() {
   const [loading, setLoading] = useState(true);
   const [retryTick, setRetryTick] = useState(0);
 
-  useEffect(() => {
-    let alive = true;
+  function retry() {
     setLoading(true);
     setErr(null);
+    setRetryTick((v) => v + 1);
+  }
+
+  useEffect(() => {
+    let alive = true;
     apiGet<VerificationOut[]>("/verifications")
       .then((rows) => {
         if (alive) setItems(rows);
@@ -45,7 +49,7 @@ export default function VerificationsPage() {
         <p className="mt-1 text-sm text-[var(--color-muted)]">ডাক্তারের পর্যালোচনা ও পেমেন্ট অবস্থা।</p>
       </header>
       {loading && <ListSkeleton />}
-      {err && <InlineError message={err} onRetry={() => setRetryTick((v) => v + 1)} />}
+      {err && <InlineError message={err} onRetry={retry} />}
       {!loading && !err && items.length === 0 && <EmptyState icon={<BadgeCheck size={28} />} title="এখনো কোনো অনুরোধ নেই।" body="ডাক্তার ডিরেক্টরি থেকে শুরু করুন।" cta={{ label: "ডাক্তার খুঁজুন", href: "/doctors" }} />}
       {!loading && !err && <div className="space-y-3">
         {items.map((v) => (

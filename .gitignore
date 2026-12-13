@@ -68,3 +68,9 @@ real_lab*.png
 
 # Large third-party event rulebook (7.5 MB, no work attached yet) — commit deliberately if ever needed
 5th-data-science Summit 26/
+
+# Isolated local demo, browser captures and alternate virtual environments
+.niro-demo/
+.vnv/
+.playwright-cli/
+output/playwright/

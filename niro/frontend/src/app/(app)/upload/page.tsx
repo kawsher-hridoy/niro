@@ -1,8 +1,10 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { apiGet, apiPost, apiUpload, ApiError, type AnalysisOut, type DocumentOut } from "@/lib/api";
+
+const demo = process.env.NEXT_PUBLIC_NIRO_DEMO === "1";
 
 function UploadForm() {
   const router = useRouter();
@@ -10,14 +12,14 @@ function UploadForm() {
   const reanalyzeDocId = params.get("document");
   const initialKind = (params.get("kind") as DocKind | null) ?? "prescription";
 
-  const [kind, setKind] = useState<DocKind>(initialKind);
+  const [kind, setKind] = useState<DocKind>(demo ? "lab_report" : initialKind);
   const [file, setFile] = useState<File | null>(null);
   const [prompt, setPrompt] = useState("");
   const [phase, setPhase] = useState<"pick" | "uploading" | "analyzing">("pick");
   const [err, setErr] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  async function analyzeDoc(documentId: string, userPrompt?: string) {
+  const analyzeDoc = useCallback(async (documentId: string, userPrompt?: string) => {
     setPhase("analyzing");
     // Baseline so polling only matches an analysis created by THIS request
     // (re-analyze can have older analyses on the same document).
@@ -47,32 +49,14 @@ function UploadForm() {
         setPhase("pick");
       }
     }
-  }
-
-  // Poll the cheap lookup endpoint until the analysis for this document appears
-  // (created at/after we started). Short requests survive flaky networks.
-  async function pollForAnalysis(documentId: string, startedAt: number): Promise<string | null> {
-    const deadline = Date.now() + 90_000; // give the AI call up to 90s
-    while (Date.now() < deadline) {
-      await new Promise((r) => setTimeout(r, 2500));
-      try {
-        const ref = await apiGet<{ id: string; created_at: string }>(
-          `/analyses/by-document/${documentId}/latest`,
-        );
-        // Accept only an analysis fresh enough to be from this attempt.
-        if (new Date(ref.created_at).getTime() >= startedAt - 5_000) {
-          return ref.id;
-        }
-      } catch {
-        // 404 (not ready yet) or a transient drop — keep polling.
-      }
-    }
-    return null;
-  }
+  }, [router]);
 
   useEffect(() => {
-    if (reanalyzeDocId) analyzeDoc(reanalyzeDocId);
-  }, [reanalyzeDocId]);
+    if (!reanalyzeDocId) return;
+    // Cancel the pending request when Strict Mode replays mount or the URL changes.
+    const timer = window.setTimeout(() => void analyzeDoc(reanalyzeDocId), 0);
+    return () => window.clearTimeout(timer);
+  }, [reanalyzeDocId, analyzeDoc]);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -95,13 +79,13 @@ function UploadForm() {
     <form onSubmit={submit} className="mx-auto max-w-2xl rounded-xl border border-[var(--color-card-border)] bg-[var(--color-card)] p-6 space-y-5">
       <header>
         <h1 className="text-2xl font-semibold text-[var(--color-foreground)]">{reanalyzeDocId ? "পুনঃবিশ্লেষণ" : "নতুন ডকুমেন্ট আপলোড"}</h1>
-        <p className="mt-1 text-sm text-[var(--color-muted)]">ডকুমেন্ট আপলোড করলে AI তা বাংলায় ব্যাখ্যা করবে।</p>
+        <p className="mt-1 text-sm text-[var(--color-muted)]">{demo ? "ডেমোতে শুধু test-reports ফোল্ডারের নমুনা PNG গ্রহণ করা হয়। ব্যক্তিগত তথ্য দেবেন না।" : "ডকুমেন্ট আপলোড করলে AI তা বাংলায় ব্যাখ্যা করবে।"}</p>
       </header>
 
       {!reanalyzeDocId && (
         <label className="flex flex-col gap-2 text-sm">
           <span className="font-medium">ডকুমেন্টের ধরন</span>
-          <select value={kind} onChange={(e) => setKind(e.target.value as DocKind)} className="rounded-lg border border-[var(--color-card-border)] bg-[var(--color-background)] px-3 py-2">
+          <select disabled={demo} value={kind} onChange={(e) => setKind(e.target.value as DocKind)} className="rounded-lg border border-[var(--color-card-border)] bg-[var(--color-background)] px-3 py-2">
             <option value="prescription">প্রেসক্রিপশন</option>
             <option value="lab_report">ল্যাব রিপোর্ট</option>
             <option value="discharge">ডিসচার্জ সামারি</option>
@@ -112,11 +96,11 @@ function UploadForm() {
 
       {!reanalyzeDocId && (
         <div className="flex flex-col gap-2 text-sm">
-          <span className="font-medium">ফাইল (JPG, PNG, PDF)</span>
+          <span className="font-medium">{demo ? "ফাইল (PNG)" : "ফাইল (JPG, PNG, PDF)"}</span>
           <input
             ref={fileRef}
             type="file"
-            accept="image/png,image/jpeg,image/webp,application/pdf"
+            accept={demo ? "image/png" : "image/png,image/jpeg,image/webp,application/pdf"}
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             className="sr-only"
           />
@@ -141,7 +125,7 @@ function UploadForm() {
         </div>
       )}
 
-      {!reanalyzeDocId && (
+      {!demo && !reanalyzeDocId && (
         <label className="flex flex-col gap-2 text-sm">
           <span className="font-medium">AI-কে প্রশ্ন (ঐচ্ছিক)</span>
           <textarea
@@ -177,4 +161,25 @@ type DocKind = "prescription" | "lab_report" | "discharge" | "other";
 
 export default function UploadPage() {
   return <Suspense fallback={<div className="p-8" />}> <UploadForm /> </Suspense>;
+}
+
+// Poll the cheap lookup endpoint until the analysis for this document appears
+// (created at/after we started). Short requests survive flaky networks.
+async function pollForAnalysis(documentId: string, startedAt: number): Promise<string | null> {
+  const deadline = Date.now() + 90_000; // give the AI call up to 90s
+  while (Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 2500));
+    try {
+      const ref = await apiGet<{ id: string; created_at: string }>(
+        `/analyses/by-document/${documentId}/latest`,
+      );
+      // Accept only an analysis fresh enough to be from this attempt.
+      if (new Date(ref.created_at).getTime() >= startedAt - 5_000) {
+        return ref.id;
+      }
+    } catch {
+      // 404 (not ready yet) or a transient drop — keep polling.
+    }
+  }
+  return null;
 }

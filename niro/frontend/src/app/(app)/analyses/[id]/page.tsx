@@ -127,8 +127,8 @@ export default function AnalysisDetail({ params }: { params: Promise<{ id: strin
                 {labValues.map((value, index) => (
                   <tr key={`${value.parameter}-${index}`} className="border-t border-[var(--color-card-border)]">
                     <td className="px-3 py-2 font-medium">{value.parameter}</td>
-                    <td className={`px-3 py-2 ${value.abnormal ? "font-semibold text-red-700" : "text-[var(--color-muted)]"}`}>{value.value} {value.unit}</td>
-                    <td className="px-3 py-2 text-[var(--color-muted)]">{value.reference}</td>
+                    <td className={`px-3 py-2 ${value.abnormal ? "font-semibold text-red-700" : "text-[var(--color-muted)]"}`}>{toBangla(value.value)} {value.unit}</td>
+                    <td className="px-3 py-2 text-[var(--color-muted)]">{value.reference && toBangla(value.reference)}</td>
                   </tr>
                 ))}
               </tbody>

@@ -168,7 +168,7 @@ export default function MetricDetailPage(props: PageProps) {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
+    <div className="max-w-6xl mx-auto sm:px-4 sm:py-8">
       <Link
         href="/trends"
         className="inline-flex items-center gap-2 text-[var(--color-primary)] hover:underline mb-6"
@@ -227,7 +227,7 @@ export default function MetricDetailPage(props: PageProps) {
       )}
 
       {/* Chart */}
-      <div className="bg-[var(--color-card)] border border-[var(--color-card-border)] rounded-lg p-6 mb-6">
+      <div className="bg-[var(--color-card)] border border-[var(--color-card-border)] rounded-lg p-3 sm:p-6 mb-6">
         <svg
           viewBox={`0 0 ${chartWidth} ${chartHeight}`}
           className="w-full h-auto"
@@ -257,7 +257,7 @@ export default function MetricDetailPage(props: PageProps) {
                   y={y}
                   textAnchor="end"
                   dominantBaseline="middle"
-                  fontSize="12"
+                  className="text-[19px] md:text-[12px]"
                   fill="var(--color-muted)"
                 >
                   {toBangla(val.toFixed(1))}
@@ -304,7 +304,7 @@ export default function MetricDetailPage(props: PageProps) {
                 x={xScale(i)}
                 y={chartHeight - 10}
                 textAnchor="middle"
-                fontSize="11"
+                className={i % 3 === 0 ? "text-[19px] md:text-[11px]" : "hidden md:block md:text-[11px]"}
                 fill="var(--color-muted)"
               >
                 {date}
@@ -322,20 +322,20 @@ export default function MetricDetailPage(props: PageProps) {
       </div>
 
       {/* Data table */}
-      <div className="bg-[var(--color-card)] border border-[var(--color-card-border)] rounded-lg overflow-hidden">
+      <div className="bg-[var(--color-card)] border border-[var(--color-card-border)] rounded-lg overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-[var(--color-accent-soft)]">
             <tr>
-              <th className="text-left px-4 py-3 font-semibold text-[var(--color-foreground)]">
+              <th className="text-left px-2 sm:px-4 py-3 font-semibold text-[var(--color-foreground)]">
                 তারিখ
               </th>
-              <th className="text-right px-4 py-3 font-semibold text-[var(--color-foreground)]">
+              <th className="text-right px-2 sm:px-4 py-3 font-semibold text-[var(--color-foreground)]">
                 মান
               </th>
-              <th className="text-center px-4 py-3 font-semibold text-[var(--color-foreground)]">
+              <th className="text-center px-2 sm:px-4 py-3 font-semibold text-[var(--color-foreground)]">
                 স্ট্যাটাস
               </th>
-              <th className="text-center px-4 py-3 font-semibold text-[var(--color-foreground)]">
+              <th className="text-center px-2 sm:px-4 py-3 font-semibold text-[var(--color-foreground)]">
                 রিপোর্ট
               </th>
             </tr>
@@ -346,7 +346,7 @@ export default function MetricDetailPage(props: PageProps) {
                 key={i}
                 className="border-t border-[var(--color-card-border)] hover:bg-[var(--color-accent-soft)] hover:bg-opacity-30"
               >
-                <td className="px-4 py-3 text-[var(--color-foreground)]">
+                <td className="px-2 sm:px-4 py-3 text-[var(--color-foreground)]">
                   {p.measured_at
                     ? new Date(p.measured_at).toLocaleDateString("bn-BD", {
                         year: "numeric",
@@ -355,10 +355,10 @@ export default function MetricDetailPage(props: PageProps) {
                       })
                     : "—"}
                 </td>
-                <td className="px-4 py-3 text-right font-semibold text-[var(--color-foreground)]">
+                <td className="px-2 sm:px-4 py-3 text-right font-semibold text-[var(--color-foreground)]">
                   {toBangla(p.value_num)} {p.unit}
                 </td>
-                <td className="px-4 py-3 text-center">
+                <td className="px-2 sm:px-4 py-3 text-center">
                   {p.abnormal ? (
                     <span className="inline-block text-xs bg-red-50 text-red-700 px-2 py-1 rounded">
                       অস্বাভাবিক
@@ -369,14 +369,14 @@ export default function MetricDetailPage(props: PageProps) {
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-3 text-center">
+                <td className="px-2 sm:px-4 py-3 text-center">
                   <div className="flex items-center justify-center gap-2">
                     <Link
                       href={`/analyses/${p.analysis_id}`}
                       className="text-[var(--color-primary)] hover:underline inline-flex items-center gap-1"
                     >
                       <FileText className="w-4 h-4" />
-                      বিশ্লেষণ
+                      <span className="sr-only sm:not-sr-only">বিশ্লেষণ</span>
                     </Link>
                     {p.document_id && (
                       <button

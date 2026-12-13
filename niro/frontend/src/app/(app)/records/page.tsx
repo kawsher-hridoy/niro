@@ -13,10 +13,14 @@ export default function RecordsPage() {
   const [loading, setLoading] = useState(true);
   const [retryTick, setRetryTick] = useState(0);
 
-  useEffect(() => {
-    let alive = true;
+  function retry() {
     setLoading(true);
     setErr(null);
+    setRetryTick((v) => v + 1);
+  }
+
+  useEffect(() => {
+    let alive = true;
     getRecords()
       .then((rows) => {
         if (alive) setGroups(rows);
@@ -50,7 +54,7 @@ export default function RecordsPage() {
             <p>{err}</p>
             <button
               type="button"
-              onClick={() => setRetryTick((v) => v + 1)}
+              onClick={retry}
               className="mt-1 font-medium underline"
             >
               আবার চেষ্টা করুন

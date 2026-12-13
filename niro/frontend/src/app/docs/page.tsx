@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Activity,
-  AlertCircle,
   BookOpen,
   CheckCircle,
   Clock,
@@ -79,14 +79,10 @@ export default function DocsPage() {
   const [loading, setLoading] = useState(true);
   const [activeSection, setActiveSection] = useState<string>("");
 
-  useEffect(() => {
-    fetchDocsData();
-  }, []);
-
-  const fetchDocsData = async () => {
+  const fetchDocsData = useCallback(async (signal?: AbortSignal) => {
     try {
       // Check availability first
-      const configRes = await fetch(`${API_BASE}/docs/config`);
+      const configRes = await fetch(`${API_BASE}/docs/config`, { signal });
       const configData: DocsConfig = await configRes.json();
       setConfig(configData);
 
@@ -97,11 +93,11 @@ export default function DocsPage() {
 
       // Fetch all docs data in parallel
       const [sectionsRes, teamRes, statsRes, featuresRes, techStackRes] = await Promise.all([
-        fetch(`${API_BASE}/docs/sections`),
-        fetch(`${API_BASE}/docs/team`),
-        fetch(`${API_BASE}/docs/live-stats`),
-        fetch(`${API_BASE}/docs/features`),
-        fetch(`${API_BASE}/docs/tech-stack`),
+        fetch(`${API_BASE}/docs/sections`, { signal }),
+        fetch(`${API_BASE}/docs/team`, { signal }),
+        fetch(`${API_BASE}/docs/live-stats`, { signal }),
+        fetch(`${API_BASE}/docs/features`, { signal }),
+        fetch(`${API_BASE}/docs/tech-stack`, { signal }),
       ]);
 
       setSections(await sectionsRes.json());
@@ -110,11 +106,21 @@ export default function DocsPage() {
       setFeatures(await featuresRes.json());
       setTechStack(await techStackRes.json());
     } catch (error) {
+      if (signal?.aborted) return;
       console.error("Error fetching docs:", error);
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => void fetchDocsData(controller.signal), 0);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [fetchDocsData]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -242,7 +248,7 @@ export default function DocsPage() {
                 Niro
               </h1>
               <p className="text-xl text-[var(--color-muted)] mb-6">
-                Bangladesh's first patient-owned medical record with AI-powered document analysis
+                Bangla-first personal health records and AI document analysis
               </p>
               <div className="flex flex-wrap gap-3">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-50 text-green-700 rounded-full text-sm font-medium">
@@ -307,7 +313,7 @@ export default function DocsPage() {
                     >
                       <div className="w-24 h-24 rounded-full bg-[var(--color-accent-soft)] mx-auto mb-4 flex items-center justify-center overflow-hidden">
                         {member.photo_url ? (
-                          <img src={member.photo_url} alt={member.full_name} className="w-full h-full object-cover" />
+                          <Image unoptimized width={96} height={96} src={member.photo_url} alt={member.full_name} className="w-full h-full object-cover" />
                         ) : (
                           <Users className="w-12 h-12 text-[var(--color-primary)]" />
                         )}

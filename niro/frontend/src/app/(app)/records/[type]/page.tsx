@@ -21,8 +21,6 @@ export default function RecordTypePage(props: { params: Promise<{ type: string }
 
   useEffect(() => {
     let alive = true;
-    setLoading(true);
-    setErr(null);
     getRecords()
       .then((rows) => {
         if (!alive) return;
