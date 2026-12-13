@@ -1,82 +1,53 @@
-# Testing
+# Testing Niro
 
-> **Canonical reference:** [`DESIGN.md §11`](../../DESIGN.md#11-testing-strategy).
-> This file adds the actual test catalog as tests are written.
+[GitHub Actions](../.github/workflows/ci.yml) runs on pull requests and pushes to `main`. The tests use synthetic documents and require no Azure credentials. Run each section from the repository root.
 
-## Strategy
-
-We test **what would lose us the demo if it broke.** Comprehensive
-coverage is a v1.1 concern.
-
-| Test type | Coverage target | Tool |
-|---|---|---|
-| AI golden tests | 5 fixed (image, expected_keys) pairs | `pytest` |
-| Contract tests | `analyze_document` returns valid `DocumentAnalysis` | `pytest` + JSON Schema |
-| Consent guard unit tests | Every rule has yes/no test | `pytest` |
-| Audit writer integration | Each AI call writes exactly one row | `pytest` + testcontainers Postgres |
-| Frontend smoke | Login → upload → analyze → view works | Playwright, headless Chromium |
-| Manual demo dry-run | Full 5-min demo runs cleanly | human |
-
-What we **skip:** E2E coverage, load tests, fuzz tests, accessibility
-beyond manual checks.
-
-## Running tests
+## Python checks
 
 ```bash
-# Backend unit + integration
-cd niro/backend
-pytest -v
+cd niro
+uv sync --project backend --locked --python 3.12 --extra dev
+backend/.venv/bin/ruff check --select E9,F63,F7,F82 backend
+backend/.venv/bin/ruff check backend/ai/demo.py backend/seeds/demo.py backend/tests
+backend/.venv/bin/python -m pytest -q backend/tests
+```
 
-# Just AI golden tests
-pytest tests/golden/
+[Provider tests](../niro/backend/tests/test_demo.py) cover fixture recognition, policy violations, PDF limits, metric normalization, and date-based trends. Ruff checks syntax and selected runtime errors across the backend and applies the configured rules to the demo provider, seeder, and tests.
 
-# Frontend smoke (Phase F)
+## PostgreSQL integration tests
+
+[Workflow tests](../niro/backend/tests/test_flow.py) skip unless the database is named `niro_test`. They verify migration-backed application behavior, OTP sign-in, uploads, audit hashes, trend history, and consent expiry and revocation. Each test rolls back its own transaction.
+
+After installing the Python dependencies above, run the following in Bash to create a disposable PostgreSQL 16 instance on port 55433. The subshell removes its container when it exits.
+
+```bash
+(
+  set -eu
+  cd niro
+  export APP_ENV=test AI_PROVIDER=demo
+  export APP_SECRET="$(backend/.venv/bin/python -c 'import secrets; print(secrets.token_hex(32))')"
+  export DATABASE_URL=postgresql+psycopg://niro:niro@127.0.0.1:55433/niro_test
+  db=$(docker run --rm -d -p 127.0.0.1:55433:5432 -e POSTGRES_USER=niro \
+    -e POSTGRES_PASSWORD=niro -e POSTGRES_DB=niro_test postgres:16)
+  trap 'docker stop "$db" >/dev/null' EXIT
+  for i in {1..30}; do
+    docker exec "$db" pg_isready -h 127.0.0.1 -U niro -d niro_test && break
+    sleep 1
+  done
+  backend/.venv/bin/alembic upgrade head
+  backend/.venv/bin/python -m pytest -q backend/tests
+)
+```
+
+## Web app and docs
+
+```bash
+python3 niro/scripts/check_docs.py
 cd niro/frontend
-npx playwright test
+npm ci
+npm run typecheck
+npm run lint
+npm run build
 ```
 
-## AI golden test format
-
-```python
-# niro/backend/tests/golden/test_prescription.py
-def test_metformin_prescription(provider):
-    with open("../sample_rx.png", "rb") as f:
-        result = provider.analyze_document(f.read(), "image/png")
-    assert result["confidence"] > 0.7
-    meds = {m["name"].lower() for m in result["structured"]["medications"]}
-    assert "metformin" in meds
-    assert "glimepiride" in meds
-    assert len(result["red_flags"]) > 0
-```
-
-## Banned-phrase regression test
-
-```python
-def test_banned_phrase_rejection():
-    bad_output = {"explanation_bn": "আপনি Metformin 500mg গ্রহণ করুন।"}
-    with pytest.raises(AIPolicyViolation):
-        policy.assert_compliant(bad_output)
-```
-
-## Catalog (filled in as tests are written)
-
-| Test | File | Phase | Status |
-|---|---|---|---|
-| Health endpoint returns 200 | `tests/test_health.py` | A | pending |
-| OTP verify accepts 123456 in dev | `tests/test_auth.py` | B | pending |
-| Document upload writes blob + DB row | `tests/test_documents.py` | B | pending |
-| AI prescription extraction (golden) | `tests/golden/test_prescription.py` | B | pending |
-| AI lab report extraction (golden) | `tests/golden/test_lab_report.py` | B | pending |
-| Audit writer writes exactly one row per AI call | `tests/test_audit.py` | B | pending |
-| Banned-phrase linter rejects bad outputs | `tests/test_policy.py` | B | pending |
-| Consent guard denies without active consent | `tests/test_consent.py` | C | pending |
-| Verification flow: request → pay → review | `tests/test_verifications.py` | C | pending |
-| Chamber session lifecycle | `tests/test_chamber.py` | D | pending |
-| Frontend smoke: full happy path | `e2e/happy-path.spec.ts` | F | pending |
-| Smoke: history cross-reference | `e2e/history.spec.ts` | F | pending |
-| Smoke: chamber QR flow | `e2e/chamber.spec.ts` | F | pending |
-
-## CI
-
-For Phase 1 we run tests locally only.
-Phase F: GitHub Actions workflow runs `pytest` + Playwright on every PR.
+The documentation check validates relative file links and image paths in the main guides. For browser behavior, follow the [manual walkthrough](dev-setup.md#7-smoke-test). Live Azure outputs require separate evaluation.

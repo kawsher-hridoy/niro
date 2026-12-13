@@ -1,32 +1,35 @@
 # Architecture — Overview
 
-> **Canonical reference:** [`DESIGN.md §1–2`](../../DESIGN.md#1-architecture-overview).
-> This file adds operational notes (deployment process diagram, ER overview)
-> as the build progresses.
+Niro is a three-tier web application with patient and doctor workflows sharing one FastAPI service.
 
-## Quick summary
+```mermaid
+flowchart TB
+  Browser[Next.js 16 + React 19] --> API[FastAPI /api/v1]
+  API --> DB[(PostgreSQL 16)]
+  API --> Blob[Local file storage]
+  API --> AI[AIProvider]
+  AI --> Azure[Azure OpenAI]
+  AI --> Fixtures[Synthetic fixtures]
+  API --> Safety[Policy lint + audit]
+  API --> Consent[ConsentGuard]
+  Consent --> Doctor[Doctor case + chamber flows]
+```
 
-Niro is a three-tier web app:
+## Runtime boundaries
 
-1. **Frontend** — Next.js 16 PWA with authenticated patient and verified-doctor route groups plus public auth/chamber routes.
-2. **Backend** — FastAPI service, stateless, all DB writes and AI orchestration here.
-3. **Storage** — PostgreSQL 16 for structured data; local FS (dev) or S3-compatible (prod) for blobs. pgvector is deferred.
+- Frontend route groups separate patient and verified-doctor shells while keeping public URLs stable.
+- FastAPI owns authentication, file validation, database writes, AI orchestration, consent checks, and audit events.
+- PostgreSQL stores user, document, analysis, metric, review, consent, chamber, and audit data.
+- Original files use a storage service boundary. Development writes local blobs. Production storage remains an explicit deployment task.
+- `AIProvider` isolates Azure inference from the deterministic `DemoProvider` used by the local tour and tests.
 
-External dependency: **Azure OpenAI `gpt-chat-latest`** (with `AIProvider` abstraction for Claude/Gemini fallback).
+## Data flow
 
-For the full ASCII diagram, component responsibility table, and rationale, see [`DESIGN.md §1–2`](../../DESIGN.md#1-architecture-overview).
+1. A patient uploads a supported image or PDF.
+2. The backend validates the type and size, stores the original, and writes a document audit event.
+3. The selected provider returns structured data and Bangla explanation.
+4. The policy linter checks output before the analysis and normalized metric rows are committed.
+5. Patient pages use the stored analysis, conversation, and metric APIs.
+6. Doctor pages call `ConsentGuard` before reading patient data and append access events.
 
-## To be added during the build
-
-- [ ] Phase B: actual deployment diagram with port numbers and process boundaries
-- [ ] Phase B: ER diagram (extracted from migrations) — Mermaid or Graphviz
-- [ ] Phase D: data-flow diagram of the chamber QR flow
-- [ ] Phase F: production deployment topology (Caddy + systemd units + Postgres)
-
-## Cross-references
-
-- Data model: [`data-model.md`](data-model.md)
-- API surface: [`api-surface.md`](api-surface.md)
-- Storage: [`storage.md`](storage.md)
-- Frontend: [`../frontend/overview.md`](../frontend/overview.md)
-- Deployment: [`../deployment/topology.md`](../deployment/topology.md)
+See [`DESIGN.md`](../../DESIGN.md) for the full system design and [`data-model.md`](data-model.md) for migration details.

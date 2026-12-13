@@ -407,6 +407,16 @@ Post-Phase-D iteration: user-driven fix loop. Each entry below is one approved i
 
 **Commit / branch:** docs + asset commits directly on `main` (additive, no code touched).
 
+## Day 7 — 13 December 2026 (portfolio publication)
+
+- Added a key-free, isolated local tour with ten synthetic reports, scripted Bangla responses, and a time-limited doctor case. See D-018.
+- Captured patient and doctor screens, refreshed the README and setup guides, and documented which integrations are simulated.
+- Added PostgreSQL workflow tests, frontend checks, documentation link validation, and GitHub issue and pull request templates.
+- Verified all 16 backend tests against a fresh PostgreSQL database, frontend type checking, lint, and production build. A clean clone from GitHub started the tour and served both API health and sign-in successfully.
+- Live Azure inference and production deployment were outside the publication checks.
+
+**Branch** · `feat/portfolio-publication`
+
 ## Template for new entries
 
 ```markdown

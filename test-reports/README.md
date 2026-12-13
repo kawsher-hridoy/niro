@@ -3,7 +3,11 @@
 10 generated lab-report images for one patient (**Rahima Begum, 54F**) spanning
 ~13 months. Regenerate with `niro/.venv/bin/python niro/scripts/gen_test_reports.py`.
 
-## How to test on nirobd.tech
+## Try the reports locally
+
+Run `./niro.sh demo` from the repository root. The [local tour](../docs/demo/local-tour.md) loads all ten fictional reports automatically. The demo accepts the original PNG files only.
+
+## To test live extraction with your own Azure deployment
 1. Sign up / log in as a patient.
 2. Upload each PNG **in filename order (01 → 10)**, choosing kind = **lab report**.
    Wait for each AI analysis to finish before the next.

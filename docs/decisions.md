@@ -15,6 +15,16 @@ Format per decision:
 
 ---
 
+## D-018 — Isolate the synthetic product tour
+
+- **Decision** · Run `./niro.sh demo` against a dedicated PostgreSQL database, local files, and a deterministic `AIProvider` restricted to `dev` and `test`.
+- **Date** · 13 December 2026
+- **Rationale** · Reviewers can follow a complete patient and doctor workflow without paying for inference or supplying medical data. Backend handlers still perform policy checks, record audit events, and enforce consent expiry and revocation.
+- **Tradeoff** · The demo accepts only the bundled reports and supports a scripted question. It cannot evaluate live model quality. Azure remains the default provider outside the tour.
+- **Implementation** · [Tour launcher](../niro/scripts/demo.sh), [provider](../niro/backend/ai/demo.py), [workflow tests](../niro/backend/tests/test_flow.py).
+
+---
+
 ## D-015 — Report-type-aware health records + original-file download
 
 - **What:** Phase 1 of the longitudinal health-record feature. The AI now classifies each document's **fine-grained `report_type`** (slug: `echocardiography`, `cbc`, `lipid_panel`, `ecg`, `chest_xray`, …) and extracts the **`report_date`** printed on the report; both are persisted on `Analysis` (new nullable columns + index `ix_analyses_patient_reporttype_date`). A new `GET /me/records` groups a patient's analyses by `report_type` (Bangla labels, items sorted by `report_date` falling back to upload time), surfaced as `/records` + `/records/[type]` pages. A new `GET /documents/{id}/download` streams the original file back to its owner (ownership-checked, audited `document.download`, IDs-only detail). Frontend `downloadDocument()` fetches with the Bearer token → blob → object-URL click (a plain `<a href>` can't carry the JWT).
