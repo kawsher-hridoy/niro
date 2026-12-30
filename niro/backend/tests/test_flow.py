@@ -9,10 +9,20 @@ from sqlalchemy.orm import Session
 
 from backend.ai.demo import REPORTS
 from backend.config import get_settings
-from backend.db.models import Analysis, AuditLog, Consent, Document, VerificationRequest
+from backend.db.models import (
+    Analysis,
+    AuditLog,
+    Consent,
+    DocsConfig,
+    DocsSection,
+    DocsTeamMember,
+    Document,
+    VerificationRequest,
+)
 from backend.db.session import engine, get_db
 from backend.main import app
 from backend.seeds import demo, doctors
+from backend.seeds.docs_content import SECTIONS, seed_docs_content
 from backend.services import consent
 
 pytestmark = pytest.mark.skipif(
@@ -108,3 +118,34 @@ def test_access_ends_and_restart_does_not_renew(tour, reason):
     demo.seed(db)
     with pytest.raises(consent.PermissionDenied):
         consent.require(db, **ids)
+
+
+def test_optional_guide_preserves_admin_content_and_publication_settings(tour):
+    db, client = tour
+    config = db.get(DocsConfig, 1)
+    before = (config.is_public, config.start_datetime, config.end_datetime)
+    assert not config.is_public
+    assert seed_docs_content(db) == len(SECTIONS)
+    first = db.scalar(select(DocsSection).order_by(DocsSection.order))
+    first.title = "স্থানীয় পরিচিতি"
+    db.flush()
+    assert seed_docs_content(db) == 0
+    db.refresh(config)
+    assert (config.is_public, config.start_datetime, config.end_datetime) == before
+    assert db.scalar(select(func.count()).select_from(DocsTeamMember)) == 0
+    assert client.get("/api/v1/docs/sections").status_code == 403
+
+    # This isolated test transaction is rolled back after the request checks.
+    config.is_public = True
+    config.start_datetime = config.end_datetime = None
+    db.flush()
+    sections = client.get("/api/v1/docs/sections").json()
+    assert len(sections) == len(SECTIONS)
+    assert sections[0]["title"] == "স্থানীয় পরিচিতি"
+    assert client.get("/api/v1/docs/team").json() == []
+    stack = client.get("/api/v1/docs/tech-stack").json()
+    technologies = {item["name"] for group in stack for item in group["items"]}
+    assert {"DemoProvider", "PostgreSQL", "স্থানীয় ডিস্ক"} <= technologies
+    assert "Azure VM" not in technologies
+    features = client.get("/api/v1/docs/features").json()
+    assert any(feature["status"] == "beta" and feature["count"] == 1 for feature in features)

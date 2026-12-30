@@ -1,440 +1,72 @@
-"""Seed initial documentation content for /docs module."""
-import sys
-from pathlib import Path
+"""Seed the optional project guide without changing its visibility or existing content."""
 
-# Add parent directory to path for imports
-sys.path.insert(0, str(Path(__file__).parent.parent))
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
-from backend.db.models import DocsSection, DocsTeamMember
+from backend.db.models import DocsSection
 from backend.db.session import SessionLocal
 
-
-def seed_docs_content():
-    """Populate initial documentation sections."""
-    db = SessionLocal()
-
-    try:
-        # Check if sections already exist
-        existing = db.query(DocsSection).first()
-        if existing:
-            print("Documentation sections already seeded. Skipping.")
-            return
-
-        sections = [
-            # Product overview
-            DocsSection(
-                section_key="problem",
-                title="The Problem",
-                content="""Every Bangladeshi has lived these pain points:
-
-1. **Illegible prescriptions.** Handwritten chits, English jargon, Latin abbreviations. Patients literally cannot read what they were told to take.
-
-2. **Incomprehensible lab reports.** Numbers and reference ranges with no explanation. Patients Google → panic → either over-treat or ignore.
-
-3. **No second opinion.** A real second opinion costs **Tk 800–2000** + travel + half a day. So most people just trust the first doctor or take advice from a relative.
-
-4. **No portable history.** Patients carry plastic bags of crumpled old reports to every visit. Half get lost. The doctor has to start from zero each time.
-
-5. **Doctor discovery is broken.** Word of mouth, Facebook ads, or roadside boards. No reliable way to find a specialist who is actually good.
-
-6. **Doctors waste consultation time on history-taking.** 10 of 15 minutes spent asking "what medicines are you on?" instead of actually treating.""",
-                order=1,
-                is_published=True
-            ),
-            DocsSection(
-                section_key="solution",
-                title="Our Solution",
-                content="""**Niro** is Bangladesh's first patient-owned medical record system with AI-powered document analysis.
-
-We solve all six problems with one connected product:
-
-- **AI Document Analyzer**: Upload prescriptions and lab reports, get instant Bangla explanations
-- **Longitudinal Health Record**: Your complete medical history in one place, never lose a report again
-- **On-Demand Doctor Verification**: Affordable second opinions (Tk 200-800) with AI-prepared case summaries
-- **Health Metrics Tracking**: Automatic extraction and trending of lab values over time
-- **Chamber QR Sessions**: Real-time profile sharing in doctor's chamber via QR code
-- **Verified Doctor Directory**: Find specialists with real reviews from verified consultations
-- **Granular Consent Control**: You decide who sees what, for how long
-- **Complete Audit Trail**: Every doctor access is logged and visible to you""",
-                order=2,
-                is_published=True
-            ),
-            DocsSection(
-                section_key="why_now",
-                title="Why Now",
-                content="""Three converging trends make this the perfect moment:
-
-1. **Smartphone penetration in Bangladesh**: 50%+ of adults now have smartphones, making mobile-first healthcare viable
-
-2. **AI breakthrough in Bangla**: Modern LLMs (GPT-4, Claude) handle Bangla natively with high quality, including medical terminology
-
-3. **Post-COVID digital health adoption**: Patients and doctors are now comfortable with telemedicine and digital records
-
-4. **Data Protection Act 2023**: New privacy regulations create demand for patient-controlled data systems
-
-The technology is ready, the market is ready, and the regulatory environment supports it.""",
-                order=3,
-                is_published=True
-            ),
-            DocsSection(
-                section_key="market",
-                title="Market Opportunity",
-                content="""**Target Market**: 170 million Bangladeshis
-
-**Serviceable Market**:
-- 50M smartphone users
-- 30M+ who visit doctors annually
-- 10M+ who get lab tests regularly
-
-**Initial Beachhead**: Urban middle class (5M households)
-- Can afford Tk 50/month subscription
-- Already use digital services
-- High health awareness
-
-**Market Size**:
-- Patient subscriptions: 5M × Tk 600/year = **Tk 3B/year** ($25M)
-- Doctor verification fees: 2M reviews/year × Tk 300 avg = **Tk 600M/year** ($5M)
-- Total addressable: **$30M+/year** in Bangladesh alone
-
-**Regional Expansion**: India (1.4B), Pakistan (240M), similar pain points""",
-                order=4,
-                is_published=True
-            ),
-            DocsSection(
-                section_key="business_model",
-                title="Business Model",
-                content="""**Revenue Streams**:
-
-1. **Patient Subscription**: Tk 50/month or Tk 500/year
-   - Unlimited AI analysis
-   - Unlimited document storage
-   - Health metrics tracking
-   - Chamber QR access
-
-2. **Doctor Verification**: Tk 200-800 per review (platform takes 30%)
-   - Tiered pricing by doctor experience
-   - AI-prepared case summaries reduce doctor time
-   - 5-minute reviews instead of 30 minutes
-
-3. **Doctor Onboarding**: FREE
-   - Massive incentive — saves 5 min per patient
-   - Fills directory fast
-   - Network effects
-
-4. **Future Revenue**:
-   - Pharmacy partnerships (affiliate commission)
-   - Insurance partnerships (premium subscriptions)
-   - Enterprise (hospitals, clinics)
-
-**Unit Economics** (at scale):
-- CAC: Tk 200 (digital ads)
-- LTV: Tk 3,000 (5 years × Tk 600/year)
-- LTV/CAC: 15x""",
-                order=5,
-                is_published=True
-            ),
-            DocsSection(
-                section_key="traction",
-                title="স্বীকৃতি ও প্রকল্পের অবস্থা",
-                content="""**ICADHI ২০২৬** — প্রজেক্ট শোকেসিং প্রতিযোগিতায় প্রথম রানার-আপ।
-
-১৫–১৬ জুন ২০২৬, ড্যাফোডিল ইন্টারন্যাশনাল ইউনিভার্সিটি, ঢাকা।
-
-স্থানীয় ডেমোতে নমুনা রিপোর্ট ও পূর্বনির্ধারিত উত্তর ব্যবহার করা হয়। এসএমএস, পেমেন্ট ও চিকিৎসকের নিবন্ধন যাচাইয়ের ধাপগুলো পরীক্ষামূলক।""",
-                order=6,
-                is_published=True
-            ),
-            DocsSection(
-                section_key="competition",
-                title="Competition",
-                content="""| Player | What they do | What they don't |
-|---|---|---|
-| **Praava Health** | Telemedicine + clinics + own EMR | Only inside Praava's network, no AI document analysis |
-| **Daktarbhai** | Doctor consult + directory | No AI, no document parsing, unreliable reviews |
-| **Tonic (Grameenphone)** | Phone telemedicine | No documents, no profile, no offline angle |
-| **Arogga / MedEasy** | Prescription upload → pharmacy delivery | Just for ordering, no explanation, no second opinion |
-| **Maya** | Bangla health chatbot (women's health) | Mostly inactive, no doctor verification |
-
-**Our Unique Advantage**:
-
-Nobody combines: AI document analysis + portable patient-owned profile + human verification + offline chamber integration + verified reviews.
-
-The deepest moat is the **patient profile**: once the patient has 2 years of history in your app, they will not switch. That's the lock-in.""",
-                order=7,
-                is_published=True
-            ),
-            DocsSection(
-                section_key="go_to_market",
-                title="Go-To-Market Strategy",
-                content="""**Phase 1: Doctor-Led Growth** (Months 1-6)
-
-1. Onboard 100 verified doctors (free chamber access)
-2. Doctors invite their existing patients
-3. Word-of-mouth in chambers ("scan this QR")
-
-**Phase 2: Digital Acquisition** (Months 6-12)
-
-1. Facebook/Instagram ads targeting health-conscious urban users
-2. Content marketing (Bangla health explainers)
-3. Partnerships with diagnostic labs (co-marketing)
-
-**Phase 3: Institutional** (Year 2+)
-
-1. Hospital EMR integrations
-2. Insurance partnerships
-3. Corporate wellness programs
-
-**Key Insight**: Doctors are the distribution channel. Free chamber access makes them evangelists.""",
-                order=8,
-                is_published=True
-            ),
-            DocsSection(
-                section_key="vision",
-                title="Vision",
-                content="""**Short-term** (1 year): Be the default medical record for urban Bangladesh
-
-**Mid-term** (3 years): Expand to India, Pakistan, Southeast Asia
-
-**Long-term** (5+ years): The global standard for patient-owned health data
-
-**Why we'll win**:
-
-1. **Patient ownership**: Data belongs to the patient, not the hospital
-2. **AI-first**: Every document is instantly understandable
-3. **Offline-first**: Works in chambers, not just online
-4. **Bangla-first**: Built for the 300M+ Bangla speakers globally
-
-We're not building a telemedicine app. We're building the **operating system for personal health data**.""",
-                order=9,
-                is_published=True
-            ),
-
-            # Technical Documentation Sections
-            DocsSection(
-                section_key="architecture",
-                title="System Architecture",
-                content="""Niro is a **single-VPS, three-tier web application** with:
-
-- **Frontend**: Next.js 16 PWA (patient + doctor + chamber flows)
-- **Backend**: FastAPI (Python 3.12) with sync SQLAlchemy 2.0
-- **Database**: PostgreSQL 16 with planned pgvector support
-- **AI**: Azure OpenAI (gpt-chat-latest) for vision + Bangla generation
-- **Storage**: Local filesystem (dev) → S3-compatible (prod)
-- **Hosting**: Azure VM with Caddy reverse proxy
-
-**Key Design Decisions**:
-
-- Sync SQLAlchemy (not async) — AI calls dominate latency, not DB
-- Browser print for PDF export — zero deps, same output
-- PyMuPDF for PDF rasterization — fast, high quality (AGPL, will swap to pypdfium2)
-- Consent enforced at data layer — no SQL runs without ConsentGuard check
-- Append-only audit log — tamper-evident, patient-visible""",
-                order=10,
-                is_published=True
-            ),
-            DocsSection(
-                section_key="security",
-                title="Security & Privacy",
-                content="""**Authentication**:
-- JWT (HS256) with 1h access tokens, 30d refresh tokens
-- Argon2id password hashing (OWASP recommended)
-- Doctor device binding + biometric login
-
-**Data Protection**:
-- Encryption at rest (LUKS volume + pgcrypto for PHI columns)
-- TLS 1.2+ everywhere (Caddy auto-Let's Encrypt)
-- No PHI in logs (only IDs and hashes)
-
-**Consent System**:
-- Granular scopes (single document / 3 months / full history)
-- Time-bound expiry (default 24h for verification, 2h for chamber)
-- Every doctor view logged to patient-visible access log
-
-**Compliance**:
-- Data Protection Act 2023 (Bangladesh)
-- Patient can export all data as ZIP
-- Patient can delete all data (cascading FK deletes)
-- BMDC verification for all doctors
-
-**Audit Trail**:
-- Append-only audit_log table
-- Every AI call logged (model, prompt hash, output hash, confidence)
-- Every doctor access logged (screen, document, location)
-- Planned: rolling hash for tamper evidence""",
-                order=11,
-                is_published=True
-            ),
-            DocsSection(
-                section_key="ai_safety",
-                title="AI Safety & Ethics",
-                content="""**Hard Rules**:
-
-1. AI **never gives final medical advice** — only extracts, explains, flags
-2. Every AI output includes confidence score (0-1)
-3. Confidence < 0.5 triggers "recommend human review" flag
-4. Post-call policy linter scans for banned phrases
-5. All AI calls audited (model, prompt, output, latency)
-
-**Banned Behaviors**:
-- Imperative dosing ("আপনি X গ্রহণ করুন")
-- Diagnosis ("আপনার X আছে")
-- New drug recommendations
-- Speculation on values not in source
-
-**Prompt Engineering**:
-- Explicit instructions to explain, not prescribe
-- Bangla-first output
-- Structured JSON for reliability
-- History-aware context (last 3 analyses)
-
-**Human Oversight**:
-- Doctor verification available for Tk 200-800
-- AI prepares case summary for doctor
-- Doctor sees original document + AI analysis
-- Patient sees both AI and doctor opinion
-
-**Transparency**:
-- Disclaimer on every AI output page
-- Confidence badge visible
-- "This is not medical advice" in Bangla
-- Link to request doctor verification""",
-                order=12,
-                is_published=True
-            ),
-            DocsSection(
-                section_key="roadmap",
-                title="Product Roadmap",
-                content="""**Phase 1 (Complete)** — MVP
-- ✅ AI document analysis (Rx + Lab)
-- ✅ Patient profile + timeline
-- ✅ Doctor verification
-- ✅ Chamber QR sessions
-- ✅ Health metrics tracking
-- ✅ Document chat
-
-**Phase 2** — Beta preparation
-- [ ] Real BMDC verification API
-- [ ] bKash payment integration
-- [ ] SMS notifications
-- [ ] Email notifications
-- [ ] Dark mode
-- [ ] English language toggle
-- [ ] Mobile app (PWA install prompt)
-
-**Phase 3** — Proposed features
-- [ ] RAG over DGDA drug formulary
-- [ ] Drug interaction checking
-- [ ] Allergy warnings
-- [ ] Medication reminders
-- [ ] Appointment scheduling
-- [ ] Pharmacy partnerships
-- [ ] Insurance integrations
-
-**Phase 4 (2027+)** — Scale
-- [ ] Hospital EMR integrations
-- [ ] Wearable device sync
-- [ ] Voice input (Bangla)
-- [ ] Offline mode (full PWA)
-- [ ] Regional expansion (India, Pakistan)
-- [ ] Multi-language support""",
-                order=13,
-                is_published=True
-            ),
-        ]
-
-        for section in sections:
-            db.add(section)
-
-        db.commit()
-        print(f"✅ Seeded {len(sections)} documentation sections")
-
-    except Exception as e:
-        print(f"❌ Error seeding docs content: {e}")
-        db.rollback()
-        raise
-    finally:
-        db.close()
-
-
-def seed_team_members():
-    """Populate initial team members."""
-    db = SessionLocal()
-
-    try:
-        # Check if team members already exist
-        existing = db.query(DocsTeamMember).first()
-        if existing:
-            print("Team members already seeded. Skipping.")
-            return
-
-        # Real team members
-        members = [
-            DocsTeamMember(
-                full_name="Kawsher Hridoy",
-                role="Team Leader / Project Coordinator / Backend Engineer",
-                email="kawsher@hridoy.xyz",
-                photo_url=None,
-                order=1,
-                is_published=True
-            ),
-            DocsTeamMember(
-                full_name="Sadia 627",
-                role="Business Analyst / Data Scientist",
-                email="sadia627@example.com",
-                photo_url=None,
-                order=2,
-                is_published=True
-            ),
-            DocsTeamMember(
-                full_name="Shafiur Rahman",
-                role="UI/UX / Frontend Developer",
-                email="shafiur.rahman@example.com",
-                photo_url=None,
-                order=3,
-                is_published=True
-            ),
-            DocsTeamMember(
-                full_name="Abdullah Al Khalil",
-                role="Presentation / Communication Lead",
-                email="abdullah.khalil@example.com",
-                photo_url=None,
-                order=4,
-                is_published=True
-            ),
-            DocsTeamMember(
-                full_name="Abu Fahad Biddut",
-                role="Presentation / Communication Lead",
-                email="abu.biddut@example.com",
-                photo_url=None,
-                order=5,
-                is_published=True
-            ),
-            DocsTeamMember(
-                full_name="Niloy Das",
-                role="Business Analyst / Data Scientist",
-                email="niloy.das@example.com",
-                photo_url=None,
-                order=6,
-                is_published=True
-            ),
-        ]
-
-        for member in members:
-            db.add(member)
-
-        db.commit()
-        print(f"✅ Seeded {len(members)} team members")
-
-    except Exception as e:
-        print(f"❌ Error seeding team members: {e}")
-        db.rollback()
-        raise
-    finally:
-        db.close()
+# Publication settings and team profiles are managed separately by the site administrator.
+SECTIONS = (
+    (
+        "problem",
+        "একাধিক রিপোর্ট একসঙ্গে দেখা",
+        "একই পরীক্ষা বিভিন্ন সময়ে করালে আগের ফলাফল খুঁজে বের করা কঠিন হতে পারে। "
+        "নিরোতে পরীক্ষার তারিখ ধরে ফলাফল তুলনা করা যায়। প্রতিটি ফলাফল থেকে মূল রিপোর্টেও ফিরে যাওয়া যায়।",
+    ),
+    (
+        "solution",
+        "রহিমার নমুনা রেকর্ড",
+        "রহিমা একটি কাল্পনিক চরিত্র। তাঁর ১৩ মাসের ১০টি নমুনা রিপোর্টে HbA1c ও ক্রিয়েটিনিনের মান কীভাবে বদলেছে তা দেখুন। "
+        "সর্বশেষ রিপোর্টে ‘এই রিপোর্টে HbA1c কত?’ প্রশ্নটি করে উত্তরটি মূল রিপোর্টের সঙ্গে মিলিয়ে নিতে পারেন।",
+    ),
+    (
+        "sharing",
+        "সম্মতি ও পর্যালোচনা",
+        "আলাদা ব্রাউজার প্রোফাইলে নমুনা চিকিৎসকের অ্যাকাউন্ট খুলে কেসটি দেখুন। রোগীর অ্যাকাউন্টে অ্যাক্সেস লগে সেই তথ্য পাওয়া যায়। "
+        "নমুনা কেসের অনুমতি প্রথমবার ২৪ ঘণ্টার জন্য দেওয়া হয়। মেয়াদ শেষ হলে বা অনুমতি ফিরিয়ে নিলে ডেমো আবার চালু করলেও অনুমতি ফিরে আসে না।",
+    ),
+    (
+        "architecture",
+        "রিপোর্ট থেকে ফলাফল",
+        "Next.js দিয়ে তৈরি ওয়েব অ্যাপটি FastAPI ব্যবহার করে। PostgreSQL ডেটাবেসে রিপোর্টের তথ্য ও পরিমাপ থাকে। "
+        "মূল ফাইল স্থানীয় ডিস্কে রাখা হয়। ডেমোতে শুধু নির্ধারিত নমুনা রিপোর্ট গ্রহণ করা হয়।",
+    ),
+    (
+        "ai_safety",
+        "ব্যাখ্যার সীমা",
+        "ডেমোর উত্তর পূর্বনির্ধারিত। আলাদা সেটআপে Azure OpenAI দিয়ে নমুনা নথি বিশ্লেষণ করা যায়। "
+        "PDF নথির প্রথম পাঁচ পৃষ্ঠা পর্যন্ত বিশ্লেষণ করা হয়। ব্যাখ্যায় ভুল থাকতে পারে। "
+        "এটি রোগনির্ণয় বা চিকিৎসা পরামর্শ নয়।",
+    ),
+    (
+        "security",
+        "তথ্য ও গোপনীয়তা",
+        "শুধু কৃত্রিম তথ্য ব্যবহার করুন। আসল রোগীর নথি আপলোড করবেন না। নমুনা চিকিৎসক ও নিবন্ধন নম্বরগুলো কাল্পনিক। "
+        "ডেমোতে এসএমএস পাঠানো হয় না, নিবন্ধন যাচাই করা হয় না এবং কোনো টাকা লেনদেন হয় না।",
+    ),
+    (
+        "roadmap",
+        "বাস্তব ব্যবহারের আগে",
+        "চিকিৎসকদের দিয়ে ব্যাখ্যার যথার্থতা পরীক্ষা, পরিচয় যাচাই, তথ্যের সুরক্ষা, ব্যাকআপ ও পুনরুদ্ধারের ব্যবস্থা এবং আইনি পর্যালোচনা প্রয়োজন। "
+        "নিরো এখন স্থানীয়ভাবে পরীক্ষা করার জন্য তৈরি একটি প্রোটোটাইপ।",
+    ),
+)
+
+
+def seed_docs_content(db: Session) -> int:
+    """Populate an empty guide; never overwrite an administrator's edits."""
+    if db.scalar(select(DocsSection.id).limit(1)) is not None:
+        return 0
+    db.add_all(
+        DocsSection(section_key=key, title=title, content=content, order=index)
+        for index, (key, title, content) in enumerate(SECTIONS, start=1)
+    )
+    db.flush()
+    return len(SECTIONS)
 
 
 if __name__ == "__main__":
-    print("🌱 Seeding documentation content...")
-    seed_docs_content()
-    seed_team_members()
-    print("✅ Documentation seeding complete!")
+    with SessionLocal.begin() as session:
+        added = seed_docs_content(session)
+    print(f"Documentation sections added: {added}")

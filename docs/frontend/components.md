@@ -63,11 +63,13 @@ Paths below are relative to [`niro/frontend/src/`](../../niro/frontend/src/). Pa
 | `/docs` | `app/docs/page.tsx` | in-app documentation with configurable visibility |
 | `/docs/admin` | `app/docs/admin/page.tsx` | section, team, and visibility controls |
 
+The optional guide starts private. In the configured development environment, run `python -m backend.seeds.docs_content` from `niro/` to populate an empty guide. The [seed](../../niro/backend/seeds/docs_content.py) does not overwrite existing sections, create personal profiles, or change publication settings. An administrator should review existing text and team entries before enabling publication.
+
 ## Components
 
 The [shared components](../../niro/frontend/src/components/) include the app shell, `EmptyState`, and `AnalysisChat`. Display the medical disclaimer alongside AI results rather than in the global shell.
 
-Landing-page subcomponents (`SiteNav`, `Hero`, `PhoneMockup`,
+Landing-page subcomponents (`SiteNav`, `Hero`, `SampleReport`,
 `FeatureCard`, `Step`, etc.) live as local functions inside
 `app/page.tsx` — extract to `src/components/` only when reused on a
 second page.
