@@ -25,7 +25,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
 
-from fastapi import APIRouter, Body, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field, StringConstraints, field_validator
 from sqlalchemy.orm import Session
 
@@ -39,7 +39,6 @@ from backend.services.auth import (
     make_token,
     verify_password,
 )
-
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 

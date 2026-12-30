@@ -1,7 +1,7 @@
 [project]
 name = "niro-backend"
 version = "0.1.0"
-description = "Niro — patient-owned medical record + AI document analyzer + doctor verification"
+description = "Bangla-first personal health record prototype with report analysis and consent-based review"
 requires-python = ">=3.12"
 license = { text = "Proprietary" }
 authors = [{ name = "Kawsher Hridoy" }]
@@ -65,4 +65,13 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
-ignore = ["E501"]
+# Keep the explicit timezone.utc spelling used across the application.
+ignore = ["E501", "UP017"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI inspects these dependency declarations at route registration time.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.File"]
+
+[tool.ruff.lint.per-file-ignores]
+# Preserve generated import order and typing syntax on historical Alembic revisions.
+"db/migrations/versions/*.py" = ["I001", "UP007", "UP035"]

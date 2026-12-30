@@ -29,7 +29,6 @@ from backend.services import audit, storage
 from backend.services.auth import current_user, require_patient, require_verified_doctor
 from backend.services.consent import find_active_consent, record_access
 
-
 router = APIRouter(prefix="/chamber", tags=["chamber"])
 
 

@@ -7,16 +7,17 @@
 ```bash
 cd niro
 uv sync --project backend --locked --python 3.12 --extra dev
-backend/.venv/bin/ruff check --select E9,F63,F7,F82 backend
-backend/.venv/bin/ruff check backend/ai/demo.py backend/seeds/demo.py backend/tests
+backend/.venv/bin/ruff check backend scripts/check_docs.py
 backend/.venv/bin/python -m pytest -q backend/tests
 ```
 
-[Provider tests](../niro/backend/tests/test_demo.py) cover fixture recognition, policy violations, PDF limits, metric normalization, and date-based trends. Ruff checks syntax and selected runtime errors across the backend and applies the configured rules to the demo provider, seeder, and tests.
+[Provider tests](../niro/backend/tests/test_demo.py) cover provider configuration, fixture recognition, policy violations, PDF limits, metric normalization, and date-based trends.
+
+Ruff now runs across the backend and the documentation checker. The [configuration](../niro/backend/pyproject.toml) recognizes FastAPI's `Depends` and `File` declarations, permits the explicit `timezone.utc` spelling, and preserves generated imports and type notation in historical Alembic revisions.
 
 ## PostgreSQL integration tests
 
-[Workflow tests](../niro/backend/tests/test_flow.py) skip unless the database is named `niro_test`. They verify migration-backed application behavior, OTP sign-in, uploads, audit hashes, trend history, and consent expiry and revocation. Each test rolls back its own transaction.
+[Workflow tests](../niro/backend/tests/test_flow.py) skip unless the database is named `niro_test`. They verify migration-backed application behavior, OTP sign-in, uploads, audit hashes, trend history, consent expiry and revocation, and private-by-default documentation seeding. Each test rolls back its own transaction.
 
 After installing the Python dependencies above, run the following in Bash to create a disposable PostgreSQL 16 instance on port 55433. The subshell removes its container when it exits.
 

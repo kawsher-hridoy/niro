@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import uuid
+from contextlib import suppress
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
@@ -14,7 +15,6 @@ from backend.db.models import Document, User
 from backend.db.session import get_db
 from backend.services import audit, consent, storage
 from backend.services.auth import current_user, require_patient
-
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -32,7 +32,7 @@ class DocumentOut(BaseModel):
     source: str
 
     @classmethod
-    def from_orm(cls, d: Document) -> "DocumentOut":
+    def from_orm(cls, d: Document) -> DocumentOut:
         return cls(
             id=str(d.id),
             kind=d.kind,
@@ -189,10 +189,8 @@ def delete_document(
     doc = db.get(Document, document_id)
     if doc is None or doc.patient_id != user.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "document not found")
-    try:
+    with suppress(OSError):
         storage.absolute_path(doc.storage_key).unlink(missing_ok=True)
-    except OSError:
-        pass
     db.delete(doc)
     audit.record(
         db,

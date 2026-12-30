@@ -1,7 +1,5 @@
-"""Seed 6 BMDC-verified doctors for Phase 1 demo.
+"""Seed six fictional doctor profiles with simulated registration for local evaluation."""
 
-Idempotent: re-running won't duplicate.
-"""
 from __future__ import annotations
 
 import sys
@@ -11,7 +9,6 @@ from sqlalchemy import select
 
 from backend.db.models import DoctorProfile, User
 from backend.db.session import SessionLocal
-
 
 # Specialties keep to short snake-case slugs; UI maps to Bangla labels.
 _DOCTORS = [

@@ -9,7 +9,9 @@
 - [ ] `npm run typecheck`
 - [ ] `npm run lint`
 - [ ] `npm run build`
+- [ ] `backend/.venv/bin/ruff check backend scripts/check_docs.py`
 - [ ] `backend/.venv/bin/python -m pytest -q backend/tests`
+- [ ] `python3 scripts/check_docs.py`
 
 ## Safety and privacy
 

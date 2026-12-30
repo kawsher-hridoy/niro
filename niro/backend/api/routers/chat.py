@@ -26,7 +26,6 @@ from backend.db.session import get_db
 from backend.services import audit
 from backend.services.auth import require_patient
 
-
 router = APIRouter(prefix="/conversations", tags=["chat"])
 
 _TURN_LIMIT = 10  # prior turns sent to the model as context
@@ -46,7 +45,7 @@ class MessageOut(BaseModel):
     created_at: datetime
 
     @classmethod
-    def from_orm(cls, m: ChatMessage) -> "MessageOut":
+    def from_orm(cls, m: ChatMessage) -> MessageOut:
         conf = (
             float(m.confidence)
             if isinstance(m.confidence, (Decimal, float, int))

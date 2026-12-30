@@ -11,27 +11,26 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
-from sqlalchemy import and_, desc, func, select
+from sqlalchemy import desc, func, select
 from sqlalchemy.orm import Session
 
 from backend.ai.provider import get_provider
 from backend.db.models import (
+    AccessLog,
     Analysis,
-    Document,
+    ChamberSession,
     DoctorProfile,
+    DoctorReview,
+    Document,
     HealthMetric,
     User,
     VerificationRequest,
     VerificationReview,
-    ChamberSession,
-    AccessLog,
-    DoctorReview,
 )
 from backend.db.session import get_db
 from backend.services import audit
 from backend.services.auth import require_doctor, require_verified_doctor
 from backend.services.consent import PermissionDenied, find_active_consent, record_access
-
 
 router = APIRouter(prefix="/doctor", tags=["doctor-portal"])
 

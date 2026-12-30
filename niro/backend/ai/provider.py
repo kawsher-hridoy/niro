@@ -17,7 +17,6 @@ from typing import Literal, TypedDict
 
 from backend.config import get_settings
 
-
 # ---------- Wire shapes ----------
 
 DocKind = Literal["prescription", "lab_report", "discharge", "other"]

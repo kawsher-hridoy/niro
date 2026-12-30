@@ -22,7 +22,6 @@ from backend.db.session import get_db
 from backend.services import audit, storage
 from backend.services.auth import current_user, require_patient
 
-
 router = APIRouter(prefix="/analyses", tags=["analyses"])
 
 
@@ -268,7 +267,7 @@ class AnalysisOut(BaseModel):
     )
 
     @classmethod
-    def from_orm(cls, a: Analysis, doc_kind: str) -> "AnalysisOut":
+    def from_orm(cls, a: Analysis, doc_kind: str) -> AnalysisOut:
         conf = float(a.confidence) if isinstance(a.confidence, Decimal) else float(a.confidence)
         return cls(
             id=str(a.id),

@@ -15,7 +15,6 @@ from backend.db.session import get_db
 from backend.services import audit
 from backend.services.auth import require_patient
 
-
 router = APIRouter(prefix="/consents", tags=["consent"])
 
 

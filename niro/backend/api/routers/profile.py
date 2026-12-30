@@ -13,8 +13,8 @@ from backend.db.models import (
     AccessLog,
     Analysis,
     Consent,
-    Document,
     DoctorProfile,
+    Document,
     HealthMetric,
     PatientProfile,
     User,
@@ -24,7 +24,6 @@ from backend.db.models import (
 from backend.db.session import get_db
 from backend.services import audit
 from backend.services.auth import current_user, require_patient
-
 
 router = APIRouter(tags=["profile"])
 
@@ -333,7 +332,7 @@ def _compute_insight(
         if n >= 2:
             mean_x = sum(xs) / n
             mean_y = sum(ys) / n
-            num = sum((x - mean_x) * (y - mean_y) for x, y in zip(xs, ys))
+            num = sum((x - mean_x) * (y - mean_y) for x, y in zip(xs, ys, strict=True))
             den = sum((x - mean_x) ** 2 for x in xs)
             if den > 0:
                 slope_per_30d = (num / den) * 30.0

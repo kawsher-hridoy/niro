@@ -12,7 +12,6 @@ from backend.db.models import DoctorProfile, DoctorReview, User, VerificationRev
 from backend.db.session import get_db
 from backend.services.auth import current_user, require_patient
 
-
 router = APIRouter(prefix="/doctors", tags=["doctors"])
 
 

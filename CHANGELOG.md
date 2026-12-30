@@ -7,6 +7,7 @@ Selected milestones for Niro. The [local tour](docs/demo/local-tour.md) uses fic
 - Put the report walkthrough, screenshots, and demo instructions first in the repository.
 - Clarified the difference between local fixtures, live inference, and simulated services in the Bangla interface and documentation.
 - Consolidated the [engineering guides](docs/README.md) and archived the [retired VM configuration](docs/archive/azure-vm/README.md).
+- Required explicit Azure resource settings for live inference. Extended Python linting across the backend and added checks for provider configuration and documentation seeding.
 
 ## 13 December 2026 · Reproducible local demo
 

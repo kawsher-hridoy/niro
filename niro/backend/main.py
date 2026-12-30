@@ -1,10 +1,5 @@
-"""FastAPI application entrypoint.
+"""FastAPI application entry point. The API is mounted under /api/v1."""
 
-Run via:
-    uvicorn backend.main:app --reload --port 8000
-
-Routes are mounted under /api/v1. New routers are added in Phase B+.
-"""
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
@@ -19,17 +14,16 @@ from backend.api.routers import (
     chamber,
     chat,
     consent,
-    doctor as doctor_router,
+    docs,
     doctors,
     documents,
-    docs,
     profile,
     verifications,
 )
 from backend.api.routers import auth as auth_router
+from backend.api.routers import doctor as doctor_router
 from backend.config import get_settings
 from backend.db.session import get_db
-
 
 structlog.configure(
     processors=[

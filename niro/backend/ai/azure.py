@@ -29,7 +29,6 @@ from backend.ai.provider import (
 )
 from backend.config import get_settings
 
-
 _HISTORY_LIMIT = 3
 _MODEL_VERSION = "2026-05-05"  # gpt-chat-latest from probe; updated when deployment changes
 _PDF_MAX_PAGES = 5
