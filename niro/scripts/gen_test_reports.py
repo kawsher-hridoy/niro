@@ -1,6 +1,6 @@
 """Generate 10 realistic lab-report PNGs to exercise the health-metric trend feature.
 
-One patient (Rahima Begum, 54F — the PROJECT.md persona), a recurring panel across
+One fictional patient (Rahima Begum, 54F), a recurring panel across
 10 dated reports spanning ~13 months. Values are engineered so that after uploading
 all 10 in order, /trends shows: improving series (glucose, HbA1c, lipids, BP),
 worsening series (creatinine, eGFR — diabetic nephropathy), a V-shaped recover

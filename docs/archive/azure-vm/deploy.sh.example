@@ -1,18 +1,12 @@
 #!/usr/bin/env bash
-# deploy.sh — publish the latest GitHub `main` to the running nirobd.tech stack.
-#
-# Usage:  cd /opt/niro && ./deploy.sh
-#
-# Pulls origin/main (fast-forward only), then rebuilds/migrates/restarts ONLY the
-# parts that actually changed, and health-checks the live site. Never touches
-# .env or any secret. Safe to run repeatedly — a no-op when already up to date.
-set -uo pipefail
+# Archived VM example. The original host was retired. Review before adapting.
+set -euo pipefail
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="${NIRO_REPO_ROOT:?Set the absolute checkout path on a reviewed test host}"
 BACKEND_DIR="$REPO_ROOT/niro"
 FRONTEND_DIR="$REPO_ROOT/niro/frontend"
 VENV="$BACKEND_DIR/.venv"
-SITE="https://nirobd.tech"
+SITE="${NIRO_SITE:?Set the URL of the test host}"
 
 cd "$REPO_ROOT"
 

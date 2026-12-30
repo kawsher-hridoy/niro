@@ -1,8 +1,6 @@
 services:
   postgres:
-    # Phase A uses cached postgres:16.3-alpine (Docker Hub IPv6 unreachable from this network).
-    # Swap to pgvector/pgvector:pg16 in Phase C when RAG over DGDA formulary lands.
-    # See docs/decisions.md D-007.
+    # Local development only. The isolated tour uses niro/scripts/compose.demo.yml.
     image: postgres:16.3-alpine3.20
     container_name: niro-postgres
     ports:
@@ -12,8 +10,7 @@ services:
       - ./.data/pg:/var/lib/postgresql/data
     environment:
       POSTGRES_USER: niro
-      # Password comes from /opt/niro/.env (compose ${VAR} interpolation). Dev falls
-      # back to "niro" when POSTGRES_PASSWORD is unset; prod sets it in .env.
+      # Match DATABASE_URL in the root .env when creating the development database.
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-niro}
       POSTGRES_DB: niro
     healthcheck:

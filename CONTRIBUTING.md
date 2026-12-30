@@ -1,14 +1,15 @@
 # Contributing to Niro
 
-Thank you for taking the time to review or improve Niro.
+The [license](LICENSE) permits local evaluation. For feedback, open a bug report or feature request using synthetic examples. Please agree on scope and obtain permission from the maintainer before making code changes. Report sensitive concerns [privately](SECURITY.md).
 
 ## Before opening a change
 
-1. Read [`AGENTS.md`](AGENTS.md), [`PROJECT.md`](PROJECT.md), and the relevant design or safety note.
-2. Keep one concern per branch and pull request.
-3. Use synthetic data only. Never commit real medical documents, credentials, phone numbers, or patient details.
-4. Keep Bangla as the application default and preserve the AI safety boundary.
-5. Add or update a focused test when behavior changes.
+Start with the [local tour](docs/demo/local-tour.md), [architecture](docs/architecture/overview.md), and [simulated integrations](docs/mocks.md). Keep one concern per branch and add a focused test when behavior changes.
+
+- **Language:** Keep Bangla as the default. Use [`toBangla()`](niro/frontend/src/lib/i18n.ts) for medical values.
+- **Privacy:** Use synthetic data only. Never commit real medical records or credentials. Keep patient details out of logs, screenshots, and audit metadata.
+- **Doctor access:** Use the backend [consent service](niro/backend/services/consent.py) before reading patient data and record access. A UI check is not sufficient.
+- **AI:** Extract, explain, and flag concerns. Do not diagnose or prescribe. Preserve the [output policy](niro/backend/ai/policy.py) and [audit every AI call](docs/ai-safety/audit-logging.md).
 
 ## Local checks
 

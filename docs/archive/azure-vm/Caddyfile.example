@@ -1,13 +1,13 @@
 {
-	email niro@hridoy.xyz
+	email ops@example.com
 }
 
 # Redirect www → bare domain
-www.nirobd.tech {
-	redir https://nirobd.tech{uri} permanent
+www.niro.example.com {
+	redir https://niro.example.com{uri} permanent
 }
 
-nirobd.tech {
+niro.example.com {
 	encode zstd gzip
 
 	header {

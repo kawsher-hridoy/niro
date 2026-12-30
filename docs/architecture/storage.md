@@ -1,41 +1,18 @@
-# Architecture — Storage
+# Document storage
 
-> **Canonical reference:** [`DESIGN.md §8`](../../DESIGN.md#8-storage-strategy).
-> This file adds operational notes (blob layout, signed URL spec) as the
-> build progresses.
+[PostgreSQL](data-model.md) stores the document metadata. The [storage service](../../niro/backend/services/storage.py) writes the original bytes to local disk, not to the database or a cloud bucket.
 
-## What lives where
-
-| Data | Where | Phase |
+| Environment | Database | Original documents |
 |---|---|---|
-| Structured records | PostgreSQL 16 | A |
-| Document blobs (dev) | Local FS at `STORAGE_LOCAL_PATH` | B |
-| Document blobs (prod) | S3-compatible (Backblaze B2 or Wasabi) | F4 |
-| Thumbnails | Same as blobs, suffix `.thumb.jpg` | B |
-| DGDA formulary embeddings | pgvector table `drug_kb_embeddings` | C / F |
-| Sessions | Postgres `sessions` table | B |
-| Rate limits | In-memory (single process) for MVP; Redis under consideration | F |
+| Local tour | `niro_demo` in a dedicated Docker volume | `.niro-demo/blobs/` |
+| Development | `niro` in the `./.data/pg/` bind mount | `STORAGE_LOCAL_PATH`, default `.data/blobs/` at the repository root |
+| Integration tests | Disposable `niro_test` database | Temporary directory per test |
 
-## Blob layout
+## File lifecycle
 
-```
-<STORAGE_LOCAL_PATH>/
-└── <patient_uuid>/
-    ├── <document_uuid>.<ext>
-    └── <document_uuid>.thumb.jpg
-```
+1. The [document routes](../../niro/backend/api/routers/documents.py) check upload type and size. The tour also checks the file against the bundled synthetic reports.
+2. `write_blob()` stores the original at `<patient_id>/<document_id>.<ext>` under the storage root. It returns the relative key and SHA-256 digest. The hash identifies content; it does not encrypt it.
+3. `GET /documents/{document_id}` returns metadata. `GET /documents/{document_id}/download` returns the file through the authenticated API. The doctor workflow requires consent and records access. The [web client](../../niro/frontend/src/lib/api.ts) downloads the response as a blob rather than using a public file URL.
+4. Deleting an individual document attempts to remove its local file and deletes its database record. This is not a verified retention or account-wide erasure process.
 
-## Signed URLs (Phase B)
-
-Frontend never receives raw blob paths. Instead:
-
-1. Frontend requests `GET /documents/{id}` → backend returns signed URL valid 5 min.
-2. URL format: `<base>/blob/<patient_id>/<document_id>?expires=<unix>&sig=<hmac>`.
-3. Backend `/blob/...` route verifies HMAC + expiry + that the requesting bearer has consent.
-
-## To be added during the build
-
-- [ ] Phase B: actual `storage.py` API once written
-- [ ] Phase B: thumbnail generation pipeline
-- [ ] Phase F: S3 / B2 setup steps + bucket policy
-- [ ] Phase F: backup procedure (`pg_dump` for SQL + `rclone` for blobs)
+The prototype does not provide application-level encryption at rest, managed object storage, or automatic backups. Use only synthetic records. See [configuration](../env-vars.md), [demo lifecycle](../demo/local-tour.md#ports-and-cleanup), and [deployment requirements](../mocks.md).

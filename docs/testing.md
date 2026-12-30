@@ -50,4 +50,6 @@ npm run lint
 npm run build
 ```
 
-The documentation check validates relative file links and image paths in the main guides. For browser behavior, follow the [manual walkthrough](dev-setup.md#7-smoke-test). Live Azure outputs require separate evaluation.
+Run the documentation check in a Git checkout. It checks relative file links and images in tracked Markdown files, including the engineering guides. Stage new pages and assets before checking so the script can distinguish published files from local ones. It does not verify external URLs or heading fragments.
+
+For browser behavior, follow the [manual walkthrough](dev-setup.md#7-smoke-test). Live Azure outputs require separate evaluation.

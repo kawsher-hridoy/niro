@@ -1,35 +1,24 @@
 # Niro documentation
 
-Start with [`../README.md`](../README.md) for the product tour and the key-free local demo.
+The [product tour](../README.md#product-tour) shows a fictional patient record. The [local demo](demo/local-tour.md) runs the patient and doctor workflows with scripted answers and no Azure key. **Use synthetic data only.**
 
-## Build and run
+## Run and verify
 
-- [`dev-setup.md`](dev-setup.md) — prerequisites, live setup, demo accounts, and smoke test
-- [`env-vars.md`](env-vars.md) — environment variables and provider configuration
-- [`demo/local-tour.md`](demo/local-tour.md) — how the deterministic synthetic tour works
-- [`testing.md`](testing.md) — test strategy and current checks
+| Task | Guide |
+|---|---|
+| Start the demo, switch roles, or renew consent | [Local tour](demo/local-tour.md) |
+| Configure Azure for live inference on synthetic reports | [Developer setup](dev-setup.md) · [Environment variables](env-vars.md) |
+| Check a change | [Automated tests](testing.md) · [Browser walkthrough](dev-setup.md#7-smoke-test) · [Contributing](../CONTRIBUTING.md) |
 
-## Architecture
+## Understand the implementation
 
-The overview describes the current runtime. The design dossier and earlier phase notes also include proposed features. For the running tour, use the [OpenAPI schema](http://localhost:8100/docs), [database models](../niro/backend/db/models.py), and [provider contract](../niro/backend/ai/provider.py) as the source of truth.
+- [Architecture overview](architecture/overview.md) — follow a report from upload to doctor review.
+- [API guide](architecture/api-surface.md) · [Data model and migrations](architecture/data-model.md) · [File storage](architecture/storage.md)
+- [Web app](frontend/overview.md) · [Pages and components](frontend/components.md) · [Bangla typography](frontend/bangla-typography.md)
+- [AI contract](ai-safety/contract.md) · [Consent and privacy](ai-safety/security-compliance.md) · [Audit events](ai-safety/audit-logging.md) · [Operational logs](observability.md)
 
-- [`architecture/overview.md`](architecture/overview.md) — runtime boundaries and data flow
-- [`architecture/api-surface.md`](architecture/api-surface.md) — endpoint inventory and examples
-- [`architecture/data-model.md`](architecture/data-model.md) — tables and migrations
-- [`architecture/storage.md`](architecture/storage.md) — original-file storage boundary
-- [`../DESIGN.md`](../DESIGN.md) — detailed system design dossier
+## Scope and decisions
 
-## Safety and privacy
+The [product brief](product.md) follows a patient through a review. The [demo boundaries](mocks.md) separate working features from simulated integrations. The previous hosted deployment is [retired](deployment/topology.md).
 
-- [`ai-safety/contract.md`](ai-safety/contract.md) — provider interface and output constraints
-- [`ai-safety/audit-logging.md`](ai-safety/audit-logging.md) — event taxonomy and PHI rules
-- [`ai-safety/security-compliance.md`](ai-safety/security-compliance.md) — auth, consent, and deployment caveats
-- [`mocks.md`](mocks.md) — development-only mocks and their boundaries
-- [`open-questions.md`](open-questions.md) — unresolved product and production items
-
-## Product and decisions
-
-- [`../PROJECT.md`](../PROJECT.md) — product specification and recognition
-- [`decisions.md`](decisions.md) — locked engineering decisions
-- [`glossary.md`](glossary.md) — terminology and Bangla labels
-- [`deployment/`](deployment/) — deployment notes, retained as reference
+[Engineering decisions](decisions.md) · [Open questions](open-questions.md) · [Project history](../CHANGELOG.md) · [Glossary](glossary.md) · [Report a security concern](../SECURITY.md)

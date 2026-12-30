@@ -1,77 +1,23 @@
-# AI Safety — Security & Compliance
+# Consent and privacy boundaries
 
-> **Canonical reference:** [`DESIGN.md §6`](../../DESIGN.md#6-security--compliance-architecture).
-> This file adds DPA 2023 quick-reference and operational checklists.
+**Niro is a local prototype for synthetic records.** These notes describe the implementation and its limits. They do not establish legal compliance, clinical readiness, or suitability for real patient data.
 
-## DPA 2023 — quick reference
+## Reviewing the prototype
 
-Bangladesh Data Protection Act 2023. Niro must comply with:
+| Area | Current behavior |
+|---|---|
+| Sign-in | The [authentication routes](../../niro/backend/api/routers/auth.py) support password and OTP flows. The tour uses fictional accounts and a development code. It does not send SMS. |
+| Doctor identity | The [seed profiles](../../niro/backend/seeds/doctors.py) are fictional. Development verification does not query the BMDC registry. |
+| Access | Doctor-side reads require active patient consent. Use the [consent service](../../niro/backend/services/consent.py) in the backend, not a client-side visibility check. The [tour tests](../../niro/backend/tests/test_flow.py) cover expiry and revocation across reseeding. |
+| Audit | Doctor views and AI operations have separate [audit events](audit-logging.md). Patients can review access history. Keep patient content out of logs. |
+| Files | Originals use [local storage](../architecture/storage.md). The prototype does not implement application-level encryption at rest. Downloading a file or printing a result is not a full account export. |
+| External processing | The [tour](../demo/local-tour.md) uses deterministic fixtures. Live analysis sends content to the configured Azure provider. Use synthetic documents in both modes. |
 
-| Right | What we provide | Where |
-|---|---|---|
-| Right to be informed | Privacy notice on signup | Frontend `(auth)/signin/page.tsx` |
-| Right to access | `GET /me/export` returns ZIP with all data | `routers/profile.py` |
-| Right to rectification | `PATCH /me` | `routers/profile.py` |
-| Right to erasure | `DELETE /me` cascades + blob purge worker | `routers/profile.py` + worker |
-| Right to data portability | Export ZIP is JSON + media | Same as above |
-| Right to object | Revoke consents one-tap | `routers/consent.py` |
+## Before any hosted pilot
 
-## Auth (Phase B)
+- Obtain clinical, privacy, and legal review for the intended deployment, including provider data handling and patient rights.
+- Validate doctor credential checks, authentication, consent boundaries, and audit retention for the complete workflow.
+- Define and test encryption, backup and restore, account-wide export and deletion, and incident response procedures.
+- Replace simulated integrations and resolve the [open deployment and licensing questions](../open-questions.md).
 
-- **Patient + doctor:** phone + SMS OTP. Dev OTP is always `123456` (see [`mocks.md`](../mocks.md)).
-- **Doctor extras:** device fingerprint hash + biometric (WebAuthn passkey, Phase F).
-- **JWT:** access 1h, refresh 30d, rotated on use.
-
-## Encryption
-
-| Layer | Dev | Prod (Phase F) |
-|---|---|---|
-| At rest — disk | OS only | LUKS-encrypted volume |
-| At rest — PHI columns | none | `pgcrypto` column-level (master key in env) |
-| At rest — blobs | none | `gocryptfs` encrypted dir |
-| In transit | TLS via dev Caddy or plain HTTP | TLS 1.2+ via Caddy + Let's Encrypt + HSTS |
-
-## BMDC verification
-
-- Phase 1: seeded with `verified=true` (mock M-3).
-- Phase 2: HTTP client against the BMDC public registry, 24h cache.
-
-## Consent enforcement
-
-Every backend query that returns patient data **must** call:
-
-```python
-consent_guard.require(patient_id=p, doctor_id=d, context=ctx)
-# Raises PermissionDenied if no active consent.
-```
-
-Enforced at the **repository layer**, not the route layer. Routes call
-repositories; repositories call `consent_guard`. UI is advisory only.
-
-## Audit log integrity
-
-`audit_log` is append-only at the app layer. The Postgres role used by
-the app has `INSERT, SELECT` on this table but not `UPDATE` or `DELETE`.
-
-Phase 2: nightly job copies new rows to an offline file with a rolling
-SHA256 chain for tamper evidence.
-
-## Incident playbook (stub)
-
-If a key is leaked:
-1. Rotate immediately in Azure Portal / Anthropic / GCP console.
-2. Update `.env` on the VPS, restart `niro-backend.service`.
-3. Force re-login of all users: bump `APP_SECRET` and redeploy.
-4. Log to `docs/build-log.md` and `audit_log` (system event row).
-
-If patient data leak is suspected:
-1. Disable affected routes via feature flag.
-2. Pull access logs for the affected `patient_id`.
-3. Notify patient via the app + email + SMS.
-4. Within 72 hours, notify the relevant authority per DPA 2023.
-
-## To be added during the build
-
-- [ ] Phase F: full incident runbook (`docs/deployment/runbook.md`)
-- [ ] Phase F: encryption key rotation runbook
-- [ ] Phase F: penetration test results (if a friend can do a quick scan)
+See [demo boundaries](../mocks.md) and the [security policy](../../SECURITY.md). Report concerns privately without including real patient data or secrets.
