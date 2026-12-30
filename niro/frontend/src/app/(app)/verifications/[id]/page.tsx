@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { use as usePromise, useCallback, useEffect, useState } from "react";
 import { apiGet, apiPost, ApiError, type VerificationOut } from "@/lib/api";
-import { toBangla } from "@/lib/i18n";
+import { reviewDispositionBn, toBangla } from "@/lib/i18n";
 
 export default function VerificationDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = usePromise(params);
@@ -50,16 +50,16 @@ export default function VerificationDetail({ params }: { params: Promise<{ id: s
       </header>
 
       <section className="rounded-xl border border-[var(--color-card-border)] bg-[var(--color-card)] p-5">
-        <p className="text-sm text-[var(--color-muted)]">ফি</p>
+        <p className="text-sm text-[var(--color-muted)]">নমুনা ফি</p>
         <p className="mt-1 text-3xl font-semibold text-[var(--color-foreground)]">৳{toBangla(v.fee_bdt)}</p>
         {v.payment_status === "pending" && (
           <div className="mt-4 space-y-3">
-            <p className="text-sm text-[var(--color-muted)]">ডাক্তার আপনার ডকুমেন্ট দেখার আগে পেমেন্ট সম্পন্ন করুন।</p>
-            <button onClick={payNow} disabled={paying} className="rounded-lg bg-[var(--color-primary)] px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50">{paying ? "পেমেন্ট প্রক্রিয়াধীন..." : "bKash দিয়ে পরিশোধ করুন (mock)"}</button>
+            <p className="text-sm text-[var(--color-muted)]">এটি পেমেন্টের অনুশীলন। কোনো টাকা কাটা হবে না।</p>
+            <button onClick={payNow} disabled={paying} className="rounded-lg bg-[var(--color-primary)] px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50">{paying ? "নমুনা পেমেন্ট হচ্ছে…" : "বিকাশ পেমেন্টের ডেমো দেখুন"}</button>
           </div>
         )}
-        {v.payment_status === "paid" && !v.review_id && <p className="mt-4 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-700">পেমেন্ট সম্পন্ন · ডাক্তার পর্যালোচনা করছেন...</p>}
-        {v.review_id && v.review_disposition && <p className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{v.review_disposition}</p>}
+        {v.payment_status === "paid" && !v.review_id && <p className="mt-4 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-700">নমুনা পেমেন্ট সম্পন্ন। অনুরোধটি পর্যালোচনার অপেক্ষায় আছে।</p>}
+        {v.review_id && v.review_disposition && <p className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{reviewDispositionBn(v.review_disposition)}</p>}
         {err && <p className="mt-3 text-sm text-red-700">{err}</p>}
       </section>
 

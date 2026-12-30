@@ -4,14 +4,8 @@ import Link from "next/link";
 import { AlertCircle, BadgeCheck } from "lucide-react";
 import EmptyState from "@/components/EmptyState";
 import { apiGet, ApiError, type VerificationOut } from "@/lib/api";
-import { toBangla, timeAgoBn } from "@/lib/i18n";
+import { reviewDispositionBn, toBangla, timeAgoBn } from "@/lib/i18n";
 import { useEffect, useState } from "react";
-
-const DISPOSITION_BN: Record<string, string> = {
-  agree: "AI-এর সাথে একমত",
-  concerns: "কিছু আপত্তি আছে",
-  escalate: "আরও বিশেষজ্ঞ লাগবে",
-};
 
 export default function VerificationsPage() {
   const [items, setItems] = useState<VerificationOut[]>([]);
@@ -46,7 +40,7 @@ export default function VerificationsPage() {
     <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-semibold text-[var(--color-foreground)]">যাচাই অনুরোধ</h1>
-        <p className="mt-1 text-sm text-[var(--color-muted)]">ডাক্তারের পর্যালোচনা ও পেমেন্ট অবস্থা।</p>
+        <p className="mt-1 text-sm text-[var(--color-muted)]">ডেমোতে পর্যালোচনার অনুরোধ ও পেমেন্টের অবস্থা দেখুন। কোনো টাকা লেনদেন হয় না।</p>
       </header>
       {loading && <ListSkeleton />}
       {err && <InlineError message={err} onRetry={retry} />}
@@ -59,7 +53,7 @@ export default function VerificationsPage() {
               <StatusChip v={v} />
             </div>
             <p className="mt-1 text-sm text-[var(--color-muted)]">৳{toBangla(v.fee_bdt)} · {timeAgoBn(v.created_at)}</p>
-            {v.review_disposition && <p className="mt-2 text-sm text-emerald-700">{DISPOSITION_BN[v.review_disposition] ?? v.review_disposition}</p>}
+            {v.review_disposition && <p className="mt-2 text-sm text-emerald-700">{reviewDispositionBn(v.review_disposition)}</p>}
             <Link href={`/verifications/${v.id}`} className="mt-3 inline-flex text-sm font-medium text-[var(--color-primary)] hover:underline focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2 rounded-sm">বিস্তারিত →</Link>
           </article>
         ))}
@@ -70,8 +64,8 @@ export default function VerificationsPage() {
 
 function StatusChip({ v }: { v: VerificationOut }) {
   if (v.review_id) return <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs text-emerald-700">সম্পন্ন</span>;
-  if (v.payment_status === "paid") return <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-1 text-xs text-sky-700">ডাক্তারের পর্যালোচনা চলছে</span>;
-  return <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-xs text-amber-800">পেমেন্ট pending</span>;
+  if (v.payment_status === "paid") return <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-1 text-xs text-sky-700">পর্যালোচনার অপেক্ষায়</span>;
+  return <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-xs text-amber-800">নমুনা পেমেন্ট বাকি</span>;
 }
 
 function InlineError({ message, onRetry }: { message: string; onRetry: () => void }) {

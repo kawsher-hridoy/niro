@@ -107,13 +107,12 @@ function VerifyForm() {
 
   const subtitle =
     mode === "signup"
-      ? "আপনার ফোনে পাঠানো ৬-সংখ্যার কোড দিন।"
+      ? "অ্যাকাউন্টের জন্য নির্ধারিত ৬ সংখ্যার কোড দিন।"
       : mode === "reset"
         ? "OTP দিন এবং নতুন পাসওয়ার্ড সেট করুন।"
-        : "আমরা একটি কোড পাঠিয়েছি।";
+        : "অ্যাকাউন্টের জন্য নির্ধারিত কোড দিন।";
 
-  const isDev =
-    typeof process !== "undefined" && process.env.NODE_ENV !== "production";
+  const showDemoCode = process.env.NEXT_PUBLIC_NIRO_DEMO === "1" || process.env.NODE_ENV === "development";
 
   return (
     <main className="flex-1 flex items-center justify-center px-4 py-12">
@@ -225,9 +224,9 @@ function VerifyForm() {
                 : "OTP আবার পাঠান"}
           </button>
 
-          {isDev && (
+          {showDemoCode && (
             <p className="text-xs text-[var(--color-muted)] text-center mt-1">
-              ডেভ এনভায়রনমেন্টে OTP কোড সর্বদা <strong>123456</strong> থাকে।
+              স্থানীয় ডেমোর কোড <strong>123456</strong>। এসএমএসের প্রয়োজন নেই।
             </p>
           )}
         </form>

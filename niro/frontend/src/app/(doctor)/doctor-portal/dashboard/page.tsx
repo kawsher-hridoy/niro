@@ -5,7 +5,7 @@ import { ArrowRight, BadgeCheck, Clock3, LayoutDashboard, ShieldCheck, Sparkles 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiGet, ApiError, type DoctorDashboardOut } from "@/lib/api";
-import { timeAgoBn, toBangla } from "@/lib/i18n";
+import { accessScreenBn, reviewDispositionBn, timeAgoBn, toBangla } from "@/lib/i18n";
 
 export default function DoctorDashboardPage() {
   const router = useRouter();
@@ -53,10 +53,10 @@ export default function DoctorDashboardPage() {
       <section className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
-            <BadgeCheck size={14} /> Verified doctor
+            <BadgeCheck size={14} /> নমুনা চিকিৎসক
           </div>
-          <h1 className="mt-3 text-3xl font-semibold text-[var(--color-foreground)]">স্বাগতম, {firstName(data.user.full_name)}</h1>
-          <p className="mt-1 text-base text-[var(--color-muted)]">আজকের ডাক্তার-ওয়ার্কফ্লো এক নজরে দেখুন।</p>
+          <h1 className="mt-3 text-3xl font-semibold text-[var(--color-foreground)]">স্বাগতম, {data.user.full_name}</h1>
+          <p className="mt-1 text-base text-[var(--color-muted)]">পর্যালোচনার অনুরোধ ও চেম্বার সেশনের সারাংশ দেখুন।</p>
         </div>
         <div className="flex items-center gap-2">
           <span className="rounded-full border border-[var(--color-card-border)] bg-[var(--color-card)] px-4 py-2 text-sm text-[var(--color-muted)]">
@@ -70,7 +70,7 @@ export default function DoctorDashboardPage() {
 
       <section className="grid grid-cols-2 gap-4 md:grid-cols-5">
         <StatCard icon={<Sparkles size={20} />} label="অপেক্ষমাণ" value={data.counts.pending_reviews} />
-        <StatCard icon={<Clock3 size={20} />} label="দুয়ার ভিতরে" value={data.counts.due_soon} />
+        <StatCard icon={<Clock3 size={20} />} label="২৪ ঘণ্টার মধ্যে নির্ধারিত" value={data.counts.due_soon} />
         <StatCard icon={<BadgeCheck size={20} />} label="আজ সম্পন্ন" value={data.counts.completed_today} />
         <StatCard icon={<LayoutDashboard size={20} />} label="চেম্বার চলমান" value={data.counts.active_chamber_sessions} />
         <StatCard icon={<ShieldCheck size={20} />} label="সাম্প্রতিক অ্যাক্সেস" value={data.counts.recent_patient_access} />
@@ -78,10 +78,10 @@ export default function DoctorDashboardPage() {
 
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Panel title="জরুরি রিভিউ" href="/doctor-portal/inbox" action="সব দেখুন">
-          {data.urgent_reviews.length === 0 ? <EmptyLine text="এখনো কোনো অপেক্ষমাণ কেস নেই।" /> : data.urgent_reviews.map((item) => <WorkRow key={item.request_id} title={item.patient_name} meta={`${item.document_kind} · ৳${toBangla(item.fee_bdt)} · ${timeAgoBn(item.due_by)}`} href={`/doctor-portal/cases/${item.request_id}`} action={item.has_review ? "দেখুন" : "খুলুন"} />)}
+          {data.urgent_reviews.length === 0 ? <EmptyLine text="এখনো কোনো অপেক্ষমাণ কেস নেই।" /> : data.urgent_reviews.map((item) => <WorkRow key={item.request_id} title={item.patient_name} meta={`নমুনা ফি ৳${toBangla(item.fee_bdt)} · ${timeAgoBn(item.created_at)}`} href={`/doctor-portal/cases/${item.request_id}`} action={item.has_review ? "দেখুন" : "খুলুন"} />)}
         </Panel>
         <Panel title="সম্পন্ন কেস" href="/doctor-portal/inbox" action="ইনবক্স">
-          {data.completed_reviews.length === 0 ? <EmptyLine text="আজ কোনো রিভিউ জমা হয়নি।" /> : data.completed_reviews.map((item) => <CompactPill key={item.request_id} title={item.patient_name} meta={`${item.disposition} · ${timeAgoBn(item.submitted_at)}`} />)}
+          {data.completed_reviews.length === 0 ? <EmptyLine text="আজ কোনো রিভিউ জমা হয়নি।" /> : data.completed_reviews.map((item) => <CompactPill key={item.request_id} title={item.patient_name} meta={`${reviewDispositionBn(item.disposition)} · ${timeAgoBn(item.submitted_at)}`} />)}
         </Panel>
         <Panel title="চেম্বার স্ট্যাটাস" href="/doctor-portal/chamber" action="চালু করুন">
           <div className="space-y-3">
@@ -92,7 +92,7 @@ export default function DoctorDashboardPage() {
             </div>
             <div className="rounded-xl border border-[var(--color-card-border)] bg-[var(--color-background)] px-4 py-3">
               <p className="text-xs uppercase tracking-wider text-[var(--color-muted)]">রেটিং</p>
-              <p className="mt-1 text-sm font-medium text-[var(--color-foreground)]">{data.rating_count > 0 ? `${data.rating_avg?.toFixed(1)} ★` : "এখনো রেটিং নেই"}</p>
+              <p className="mt-1 text-sm font-medium text-[var(--color-foreground)]">{data.rating_count > 0 ? `${toBangla((data.rating_avg ?? 0).toFixed(1))} ★` : "এখনো রেটিং নেই"}</p>
               <p className="mt-1 text-sm text-[var(--color-muted)]">{toBangla(data.rating_count)} পর্যালোচনা</p>
             </div>
           </div>
@@ -100,15 +100,15 @@ export default function DoctorDashboardPage() {
       </section>
 
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Panel title="সাম্প্রতিক patient access" href="/access-log" action="সব দেখুন">
-          {data.recent_access.length === 0 ? <EmptyLine text="এখনো কোনো patient access নেই।" /> : data.recent_access.map((item, index) => <AccessRow key={`${item.viewed_at}-${index}`} item={item} />)}
+        <Panel title="সম্প্রতি দেখা রেকর্ড">
+          {data.recent_access.length === 0 ? <EmptyLine text="এখনো কোনো রেকর্ড দেখা হয়নি।" /> : data.recent_access.map((item, index) => <AccessRow key={`${item.viewed_at}-${index}`} item={item} />)}
         </Panel>
         <Panel title="দ্রুত কাজ" action="">
           <div className="grid gap-3 sm:grid-cols-2">
-            <QuickCard title="ইনবক্স" body="নতুন verification কেস দেখুন" href="/doctor-portal/inbox" />
-            <QuickCard title="চেম্বার" body="QR session চালু করুন" href="/doctor-portal/chamber" />
+            <QuickCard title="ইনবক্স" body="নতুন অনুরোধ দেখুন" href="/doctor-portal/inbox" />
+            <QuickCard title="চেম্বার" body="QR সেশন চালু করুন" href="/doctor-portal/chamber" />
             <QuickCard title="প্রোফাইল" body="সেটিংস ও বিবরণ দেখুন" href="/settings" />
-            <QuickCard title="রিভিউ" body="সমাপ্ত কেসগুলো স্ক্যান করুন" href="/doctor-portal/inbox" />
+            <QuickCard title="রিভিউ" body="সম্পন্ন কেসগুলো দেখুন" href="/doctor-portal/inbox" />
           </div>
         </Panel>
       </section>
@@ -133,7 +133,7 @@ function CompactPill({ title, meta }: { title: string; meta: string }) {
 }
 
 function AccessRow({ item }: { item: DoctorDashboardOut["recent_access"][number] }) {
-  return <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--color-card-border)] px-4 py-3"><div><p className="font-medium text-[var(--color-foreground)]">{item.patient_name ?? "অজানা রোগী"}</p><p className="mt-1 text-sm text-[var(--color-muted)]">{item.screen} · {timeAgoBn(item.viewed_at)}</p></div><span className="rounded-full bg-[var(--color-accent-soft)] px-2 py-1 text-xs font-medium text-[var(--color-primary)]">{item.context === "chamber" ? "চেম্বার" : "অনলাইন"}</span></div>;
+  return <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--color-card-border)] px-4 py-3"><div><p className="font-medium text-[var(--color-foreground)]">{item.patient_name ?? "অজানা রোগী"}</p><p className="mt-1 text-sm text-[var(--color-muted)]">{accessScreenBn(item.screen)} · {timeAgoBn(item.viewed_at)}</p></div><span className="rounded-full bg-[var(--color-accent-soft)] px-2 py-1 text-xs font-medium text-[var(--color-primary)]">{item.context === "chamber" ? "চেম্বার" : "অনলাইন"}</span></div>;
 }
 
 function QuickCard({ title, body, href }: { title: string; body: string; href: string }) {
@@ -150,8 +150,4 @@ function InlineError({ message, onRetry }: { message: string; onRetry: () => voi
 
 function DashboardSkeleton() {
   return <div className="space-y-6">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-40 rounded-xl border border-[var(--color-card-border)] bg-[var(--color-card)] animate-pulse" />)}</div>;
-}
-
-function firstName(fullName: string): string {
-  return fullName.trim().split(/\s+/)[0] || fullName;
 }
