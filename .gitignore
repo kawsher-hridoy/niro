@@ -61,18 +61,25 @@ real_lab*.png
 .niro-run/
 .data/
 
-# Claude Code local state — keep skill and config, ignore everything else
-.claude/projects/
-.claude/tool-results/
-.claude/*.log
+# Local development instructions and tool state
+.claude/
+.codex/
+.remember/
+.firecrawl/
+AGENT.md
+AGENTS.md
+CLAUDE.md
 
-# Local project presentations and event materials
-/5th-data-science Summit 26/
-/Niro_presentation.mp4
-/* Project showcasing/
-/*-ai-buildfest/
-/ProjectShowcasing_*
-/ProjectShowcase_*
+# Private work logs, obsolete runbooks, and presentation drafts
+/docs/build-log.md
+/docs/deployment/deployment.md
+/docs/deployment/caddy.md
+/docs/deployment/backups.md
+/*.mp4
+/*[Ss]ummit*/
+/*[Ss]howcas*/
+/*[Bb]uildfest*/
+/ProjectShowcas*
 
 # Isolated local demo, browser captures and alternate virtual environments
 .niro-demo/

@@ -1,12 +1,18 @@
 import Link from "next/link";
+import { toBangla } from "@/lib/i18n";
+
+const demo = process.env.NEXT_PUBLIC_NIRO_DEMO === "1";
+const signInPath = demo ? "/signin/otp" : "/signin";
+const startLabel = demo ? "নমুনা অ্যাকাউন্ট বেছে নিন" : "সাইন ইন করুন";
 
 export default function Home() {
   return (
     <>
+      <a href="#main" className="sr-only focus:not-sr-only focus:p-3">মূল অংশে যান</a>
       <SiteNav />
-      <main className="flex-1">
+      <main id="main" className="flex-1">
         <Hero />
-        <TrustStrip />
+        <TourFacts />
         <Features />
         <HowItWorks />
         <FinalCTA />
@@ -18,7 +24,7 @@ export default function Home() {
 
 function SiteNav() {
   return (
-    <nav className={`sticky ${process.env.NEXT_PUBLIC_NIRO_DEMO === "1" ? "top-7" : "top-0"} z-30 border-b border-[var(--color-card-border)] bg-[var(--color-background)]/85 backdrop-blur`}>
+    <nav className={`sticky ${demo ? "top-7" : "top-0"} z-30 border-b border-[var(--color-card-border)] bg-[var(--color-background)]/85 backdrop-blur`}>
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         <Link
           href="/"
@@ -27,8 +33,8 @@ function SiteNav() {
           নিরো
         </Link>
         <Link
-          href="/signin"
-          className="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium text-[var(--color-primary)] hover:bg-[var(--color-accent-soft)] transition focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
+          href={signInPath}
+          className="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium text-[var(--color-primary)] hover:bg-[var(--color-accent-soft)] transition-colors duration-300 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
         >
           সাইন ইন
         </Link>
@@ -48,27 +54,27 @@ function Hero() {
         aria-hidden
         className="pointer-events-none absolute top-40 -left-40 w-[480px] h-[480px] rounded-full bg-[var(--color-accent-soft)] blur-3xl opacity-50"
       />
-      <div className="relative max-w-6xl mx-auto px-6 py-20 md:py-28 grid md:grid-cols-2 gap-12 items-center">
-        <div className="flex flex-col gap-6 text-center md:text-left">
-          <span className="inline-flex w-fit mx-auto md:mx-0 items-center gap-2 px-3 py-1 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-primary)] text-xs font-medium">
+      <div className="relative max-w-6xl mx-auto px-6 py-16 md:py-20 grid lg:grid-cols-2 gap-12 items-center">
+        <div className="flex flex-col gap-6 text-center lg:text-left">
+          <span className="inline-flex w-fit mx-auto lg:mx-0 items-center gap-2 px-3 py-1 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-primary)] text-xs font-medium">
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]" />
-            AI-চালিত · বাংলায়
+            {demo ? "স্থানীয় ডেমো" : "পরীক্ষামূলক সংস্করণ"} · শুধু নমুনা তথ্য
           </span>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] text-[var(--color-foreground)]">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-tight text-balance text-[var(--color-foreground)]">
             আপনার স্বাস্থ্য,
             <br />
             <span className="text-[var(--color-primary)]">আপন হাতে।</span>
           </h1>
-          <p className="text-lg md:text-xl text-[var(--color-muted)] leading-relaxed max-w-xl mx-auto md:mx-0">
-            প্রেসক্রিপশন, রিপোর্ট, পুরো মেডিকেল ইতিহাস — সব এক অ্যাপে। AI বাংলায়
-            ব্যাখ্যা করে, BMDC-নিবন্ধিত ডাক্তার যাচাই করেন।
+          <p className="text-lg text-pretty text-[var(--color-muted)] leading-relaxed max-w-xl mx-auto lg:mx-0">
+            নমুনা রিপোর্টের ব্যাখ্যা বাংলায় পড়ুন। আগের ফলাফলের সঙ্গে তুলনা করুন।
+            রোগীর অনুমতি পেলে চিকিৎসক কী দেখতে পান, সেটাও দেখুন।
           </p>
-          <div className="flex flex-col sm:flex-row items-center md:items-start gap-3 mt-2">
+          <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 mt-2">
             <Link
-              href="/signin"
-              className="inline-flex items-center justify-center px-8 py-3.5 rounded-lg bg-[var(--color-primary)] text-white font-medium hover:bg-[var(--color-primary-hover)] hover:shadow-md transition focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
+              href={signInPath}
+              className="inline-flex items-center justify-center px-4 py-3 rounded-lg bg-primary text-white font-semibold hover:bg-[var(--color-primary-hover)] hover:shadow-md transition-colors duration-300 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
             >
-              শুরু করুন
+              {startLabel}
               <svg
                 aria-hidden
                 viewBox="0 0 20 20"
@@ -79,89 +85,67 @@ function Hero() {
               </svg>
             </Link>
             <span className="text-sm text-[var(--color-muted)]">
-              ফ্রি · ৩০ সেকেন্ডে শুরু
+              {demo ? "কোনো এসএমএস বা পেমেন্ট লাগবে না" : "আসল রোগীর তথ্য ব্যবহার করবেন না"}
             </span>
           </div>
         </div>
-        <div className="flex justify-center md:justify-end">
-          <PhoneMockup />
-        </div>
+        <SampleReport />
       </div>
     </section>
   );
 }
 
-function PhoneMockup() {
+// The ten HbA1c values from the bundled lab reports, in report-date order.
+const hba1c = [9.8, 9.3, 8.7, 8.0, 7.4, 6.9, 6.6, 6.4, 6.2, 6.1];
+
+function SampleReport() {
+  const latest = toBangla(hba1c[hba1c.length - 1]);
+  const points = hba1c.map((value, index) => ({ x: 10 + index * 40, y: 12 + (10 - value) * 30 }));
   return (
-    <div className="relative w-[280px] h-[570px] rounded-[2.75rem] border-[10px] border-[#1a1f1c] bg-[var(--color-card)] shadow-2xl overflow-hidden">
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-[#1a1f1c] rounded-b-2xl z-10" />
-      <div className="h-full flex flex-col px-4 pt-8 pb-4 gap-3">
-        <div className="flex justify-between items-center text-[10px] text-[var(--color-muted)] font-medium px-1">
-          <span>৯:৪১</span>
-          <span>•••</span>
-        </div>
-
-        <div className="mt-1">
-          <p className="text-[10px] uppercase tracking-wide text-[var(--color-muted)]">
-            প্রেসক্রিপশন
-          </p>
-          <h3 className="text-base font-semibold text-[var(--color-foreground)] mt-0.5">
-            AI বিশ্লেষণ
-          </h3>
-        </div>
-
-        <div className="inline-flex w-fit items-center gap-1.5 px-2 py-0.5 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-primary)] text-[10px] font-semibold">
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]" />
-          উচ্চ আস্থা · ৯২%
-        </div>
-
-        <div className="rounded-lg border border-[var(--color-card-border)] p-2.5 bg-[var(--color-background)]">
-          <p className="text-[11px] font-semibold text-[var(--color-foreground)]">
-            Metformin ৫০০mg
-          </p>
-          <p className="text-[10px] text-[var(--color-muted)] mt-0.5">
-            খাবারের পর · দিনে ২ বার
-          </p>
-        </div>
-
-        <div className="rounded-lg border border-[var(--color-card-border)] p-2.5 bg-[var(--color-background)]">
-          <p className="text-[11px] font-semibold text-[var(--color-foreground)]">
-            Amlodipine ৫mg
-          </p>
-          <p className="text-[10px] text-[var(--color-muted)] mt-0.5">
-            সকালে · দিনে ১ বার
-          </p>
-        </div>
-
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-2.5">
-          <p className="text-[10px] font-semibold text-amber-800 flex items-center gap-1">
-            <span aria-hidden>⚠</span> গুরুত্বপূর্ণ
-          </p>
-          <p className="text-[10px] text-amber-700 mt-0.5 leading-snug">
-            রক্তচাপ নিয়মিত মাপুন
-          </p>
-        </div>
-
-        <button
-          type="button"
-          tabIndex={-1}
-          className="mt-auto w-full rounded-lg bg-[var(--color-primary)] text-white text-xs font-semibold py-2.5"
-        >
-          ডাক্তার যাচাই করুন
-        </button>
+    <figure className="mx-auto w-full max-w-lg rounded-3xl border border-card-border bg-card p-6 shadow-sm sm:p-8">
+      <figcaption className="flex items-center justify-between gap-4 text-sm text-muted">
+        <span className="font-semibold text-primary">নমুনা ল্যাব রিপোর্ট</span>
+        <span>২ এপ্রিল ২০২৬</span>
+      </figcaption>
+      <div className="mt-6 flex items-baseline justify-between gap-3">
+        <p className="text-xl font-semibold">HbA1c</p>
+        <p className="text-3xl font-bold text-primary">{latest}%</p>
       </div>
-    </div>
+      <svg
+        viewBox="0 0 380 145"
+        role="img"
+        aria-label={`নমুনা রিপোর্টে HbA1c ${toBangla(hba1c[0])}% থেকে ${latest}%`}
+        className="mt-4 w-full text-primary"
+      >
+        {[18, 54, 90, 126].map((y) => (
+          <line key={y} x1="0" x2="380" y1={y} y2={y} stroke="var(--color-card-border)" />
+        ))}
+        <polyline points={points.map(({ x, y }) => `${x},${y}`).join(" ")} fill="none" stroke="currentColor" strokeWidth="3" />
+        {points.map(({ x, y }) => (
+          <circle key={x} cx={x} cy={y} r="4.5" fill="currentColor" stroke="var(--color-card)" strokeWidth="2" />
+        ))}
+      </svg>
+      <div className="flex justify-between text-sm text-muted">
+        <span>মার্চ ২০২৫</span>
+        <span>এপ্রিল ২০২৬</span>
+      </div>
+      <p className="mt-6 rounded-xl bg-accent-soft p-4 text-sm leading-relaxed">
+        এই সময়ে HbA1c {toBangla(hba1c[0])}% থেকে {latest}% হয়েছে।
+        একই সময়ে ক্রিয়েটিনিন {toBangla("0.90")} থেকে {toBangla("1.42")} mg/dL হয়েছে।
+      </p>
+      <p className="mt-4 text-xs text-muted">তথ্যগুলো কাল্পনিক। এটি চিকিৎসা পরামর্শ নয়।</p>
+    </figure>
   );
 }
 
-function TrustStrip() {
+function TourFacts() {
   return (
     <section className="border-y border-[var(--color-card-border)] bg-[var(--color-card)]">
       <div className="max-w-6xl mx-auto px-6 py-10 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-        <Stat number="৬+" label="যাচাইকৃত ডাক্তার" />
-        <Stat number="১০০%" label="বাংলা সাপোর্ট" />
-        <Stat number="০৳" label="শুরু করতে" />
-        <Stat number="২৪/৭" label="AI সহায়তা" />
+        <Stat number={toBangla(hba1c.length)} label="নমুনা রিপোর্ট" />
+        <Stat number="১৩ মাস" label="নমুনা রেকর্ডের সময়কাল" />
+        <Stat number="৬" label="নমুনা চিকিৎসকের প্রোফাইল" />
+        <Stat number="২৪ ঘণ্টা" label="প্রথমবার তথ্য দেখার অনুমতি" />
       </div>
     </section>
   );
@@ -189,8 +173,7 @@ function Features() {
           আপনার মেডিকেল রেকর্ড, আপনার নিয়ন্ত্রণে
         </h2>
         <p className="mt-4 text-base text-[var(--color-muted)]">
-          প্রতিটি প্রেসক্রিপশন আর রিপোর্ট এক জায়গায়। AI ব্যাখ্যা দেয়, ডাক্তার
-          নিশ্চিত করেন।
+          নমুনা রোগী রহিমার একটি রিপোর্ট থেকে শুরু করে দেখুন, কোন তথ্য কখন কার সঙ্গে ভাগ করা হচ্ছে।
         </p>
       </div>
       <div className="grid md:grid-cols-3 gap-6 mt-14">
@@ -206,8 +189,8 @@ function Features() {
               />
             </svg>
           }
-          title="AI ডকুমেন্ট বিশ্লেষণ"
-          body="প্রেসক্রিপশন বা রিপোর্টের ছবি তুলুন। AI বাংলায় ওষুধ, ডোজ, সতর্কতা — সব বুঝিয়ে দেবে।"
+          title="বাংলায় রিপোর্ট পড়ুন"
+          body="পরীক্ষার ফলাফল ও রেফারেন্স সীমা মূল নথির সঙ্গে মিলিয়ে দেখুন। ব্যাখ্যায় ভুল থাকতে পারে।"
         />
         <FeatureCard
           icon={
@@ -221,8 +204,8 @@ function Features() {
               />
             </svg>
           }
-          title="রোগী-নিয়ন্ত্রিত প্রোফাইল"
-          body="আপনার পুরো মেডিকেল হিস্ট্রি এক জায়গায় — সবসময় আপনার সাথে। কে দেখবে, কখন দেখবে — আপনি ঠিক করেন।"
+          title="আগের ফলাফলের সঙ্গে তুলনা করুন"
+          body="রিপোর্টের তারিখ ধরে একই পরীক্ষার মান কীভাবে বদলেছে তা গ্রাফে দেখুন। প্রতিটি ফলাফল থেকে মূল রিপোর্টে ফিরতে পারবেন।"
         />
         <FeatureCard
           icon={
@@ -236,8 +219,8 @@ function Features() {
               />
             </svg>
           }
-          title="ডাক্তার যাচাই"
-          body="BMDC-নিবন্ধিত বিশেষজ্ঞ ডাক্তার আপনার AI বিশ্লেষণ পর্যালোচনা করেন — মাত্র ৳২০০ থেকে শুরু।"
+          title="কে দেখেছেন জানুন"
+          body="নমুনা চিকিৎসকের অ্যাকাউন্ট থেকে কেসটি খুলুন। এরপর রোগীর অ্যাক্সেস লগে দেখুন কখন কেসটি দেখা হয়েছে।"
         />
       </div>
     </section>
@@ -254,7 +237,7 @@ function FeatureCard({
   body: string;
 }) {
   return (
-    <div className="rounded-2xl border border-[var(--color-card-border)] bg-[var(--color-card)] p-7 hover:shadow-md transition">
+    <div className="rounded-2xl border border-[var(--color-card-border)] bg-[var(--color-card)] p-6">
       <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-primary)]">
         {icon}
       </div>
@@ -277,24 +260,24 @@ function HowItWorks() {
             কীভাবে কাজ করে
           </p>
           <h2 className="mt-3 text-3xl md:text-4xl font-bold tracking-tight text-[var(--color-foreground)]">
-            তিনটি সহজ ধাপ
+            ডেমোর তিনটি ধাপ
           </h2>
         </div>
         <div className="grid md:grid-cols-3 gap-10 mt-14">
           <Step
             number="১"
-            title="ছবি তুলুন"
-            body="প্রেসক্রিপশন বা রিপোর্টের একটা ছবি তুলুন বা গ্যালারি থেকে আপলোড করুন।"
+            title="রোগীর অ্যাকাউন্ট খুলুন"
+            body="ডেমোতে রোগী বেছে নিয়ে সর্বশেষ ল্যাব রিপোর্টটি খুলুন। ব্যক্তিগত কোনো নথি ব্যবহার করবেন না।"
           />
           <Step
             number="২"
-            title="AI বিশ্লেষণ পান"
-            body="কয়েক সেকেন্ডে বাংলায় বিস্তারিত ব্যাখ্যা — ওষুধ, ডোজ, সতর্কতা, লাল পতাকা।"
+            title="রিপোর্ট নিয়ে প্রশ্ন করুন"
+            body="‘এই রিপোর্টে HbA1c কত?’ লিখুন। ডেমোর উত্তরটি পূর্বনির্ধারিত। মূল রিপোর্টে মানটি মিলিয়ে দেখুন।"
           />
           <Step
             number="৩"
-            title="ডাক্তার যাচাই (ঐচ্ছিক)"
-            body="চাইলে BMDC-নিবন্ধিত ডাক্তারের রিভিউ নিন। আপনার মেডিকেল হিস্ট্রি কাজে লাগিয়ে।"
+            title="চিকিৎসকের ভূমিকায় দেখুন"
+            body="অন্য ব্রাউজার প্রোফাইলে নমুনা চিকিৎসক হিসেবে সাইন ইন করুন। ইনবক্স থেকে পর্যালোচনার অনুরোধটি খুলুন।"
           />
         </div>
       </div>
@@ -312,7 +295,7 @@ function Step({
   body: string;
 }) {
   return (
-    <div className="text-center md:text-left">
+    <div className="text-center lg:text-left">
       <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[var(--color-primary)] text-white text-xl font-bold">
         {number}
       </div>
@@ -331,17 +314,17 @@ function FinalCTA() {
     <section className="bg-[var(--color-accent-soft)]">
       <div className="max-w-4xl mx-auto px-6 py-20 md:py-24 text-center">
         <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-[var(--color-foreground)]">
-          আজই শুরু করুন
+          একই কেস, দুটি ভূমিকা
         </h2>
         <p className="mt-4 text-base md:text-lg text-[var(--color-muted)] max-w-xl mx-auto">
-          পরের প্রেসক্রিপশন বা রিপোর্ট থেকেই — আপনার মেডিকেল হিস্ট্রি গড়ে তুলুন।
+          নিরো একটি প্রোটোটাইপ। এখানে বাস্তব চিকিৎসাসেবা দেওয়া হয় না। নিবন্ধন যাচাই ও পেমেন্টের ধাপগুলো পরীক্ষামূলক।
         </p>
         <div className="mt-8">
           <Link
-            href="/signin"
-            className="inline-flex items-center justify-center px-8 py-3.5 rounded-lg bg-[var(--color-primary)] text-white font-medium hover:bg-[var(--color-primary-hover)] hover:shadow-md transition focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
+            href={signInPath}
+            className="inline-flex items-center justify-center px-4 py-3 rounded-lg bg-primary text-white font-semibold hover:bg-[var(--color-primary-hover)] hover:shadow-md transition-colors duration-300 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
           >
-            শুরু করুন
+            {startLabel}
           </Link>
         </div>
       </div>

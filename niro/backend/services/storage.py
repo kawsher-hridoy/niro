@@ -1,8 +1,5 @@
-"""Blob storage backend. Local FS in dev; S3-compatible in prod.
+"""Local file storage for the prototype. PostgreSQL stores the relative key and content hash."""
 
-Writes: blob bytes + sha256. Reads by storage_key.
-Path layout: <STORAGE_LOCAL_PATH>/<patient_id>/<document_id>.<ext>
-"""
 from __future__ import annotations
 
 import hashlib
@@ -10,7 +7,6 @@ import uuid
 from pathlib import Path
 
 from backend.config import get_settings
-
 
 _EXT_BY_MIME = {
     "image/png": "png",
@@ -50,7 +46,7 @@ def write_blob(
 
 
 def read_blob(storage_key: str) -> bytes:
-    """Read bytes by storage_key. Used by analyze + signed download."""
+    """Read bytes by storage_key. Used by analysis and authenticated downloads."""
     return (_root() / storage_key).read_bytes()
 
 

@@ -1,9 +1,5 @@
-"""ORM models — Phase A foundation + Phase B AI/consent tables.
+"""SQLAlchemy models. Use synthetic data only; see docs/ai-safety/security-compliance.md."""
 
-PHI columns are commented inline (★). Encryption strategy is at-rest only
-in dev; pgcrypto column-level encryption arrives in Phase F (see
-docs/ai-safety/security-compliance.md).
-"""
 import uuid
 from datetime import date, datetime
 

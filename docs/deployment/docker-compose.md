@@ -1,80 +1,20 @@
-# Deployment — docker-compose
+# PostgreSQL with Docker Compose
 
-The local dev `docker-compose.yml` runs only Postgres + pgvector.
-Backend and frontend run on host (faster reload, easier debugging).
+The [development Compose file](../../docker-compose.yml) runs PostgreSQL 16 on `127.0.0.1:5432`. The web app and API run on the host. The current application does not require pgvector.
 
-> **File to be written in Phase A.** This doc explains what it'll contain.
+For the key-free demo use `./niro.sh demo` instead. It uses [a separate Compose file](../../niro/scripts/compose.demo.yml), a checkout-specific project, a named volume, and port `55432`. The commands below are for development only.
 
-## Planned compose file
+## Development database
 
-```yaml
-# docker-compose.yml (at repo root)
-services:
-  postgres:
-    image: pgvector/pgvector:pg16
-    container_name: niro-postgres
-    ports:
-      - "5432:5432"
-    volumes:
-      - ./.data/pg:/var/lib/postgresql/data
-    environment:
-      POSTGRES_USER: niro
-      POSTGRES_PASSWORD: niro
-      POSTGRES_DB: niro
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U niro"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-    restart: unless-stopped
-```
-
-## Why pgvector
-
-`pgvector` is a PostgreSQL extension that adds vector similarity search.
-Niro uses it for RAG over the DGDA drug formulary (Phase C+). Keeping
-vectors in the same DB as our structured data simplifies operations —
-no separate Qdrant or Pinecone instance.
-
-The image `pgvector/pgvector:pg16` is Postgres 16 with pgvector
-pre-installed. Free, reasonable.
-
-## Why backend/frontend aren't in compose
-
-For dev:
-
-- Hot reload is much faster when uvicorn/next run on host.
-- Easier to attach a debugger.
-- Less Docker resource overhead on the dev machine.
-
-For prod, both run via systemd, not Docker. We keep Docker for stateful
-services only.
-
-## Useful commands
+Follow [developer setup](../dev-setup.md) to configure the local database and run migrations. From the repository root:
 
 ```bash
-# Start
 docker compose up -d postgres
-
-# Tail logs
-docker compose logs -f postgres
-
-# Stop (keep data)
-docker compose stop
-
-# Stop + nuke data (destroys local DB)
-docker compose down -v
-
-# Run psql interactively
+docker compose ps postgres
 docker compose exec postgres psql -U niro -d niro
+docker compose stop postgres
 ```
 
-## Data location
+Development data persists in the `.data/pg/` bind mount. Stopping the service or removing its container does not remove this directory. Document files are stored [separately](../architecture/storage.md).
 
-Volume mount: `./.data/pg/` (gitignored). Wipe with
-`docker compose down -v` and re-init with migrations.
-
-## To be added
-
-- [ ] Phase A: actual `docker-compose.yml` once written
-- [ ] Phase F: production overlay (`docker-compose.prod.yml`) — or none, if we use systemd-managed Postgres outside Docker
+Use a [disposable database](../testing.md#postgresql-integration-tests) for integration tests rather than resetting your development or demo database.

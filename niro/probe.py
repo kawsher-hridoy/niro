@@ -1,20 +1,20 @@
-"""
-Niro — gpt-5.3-chat capability probe (Azure OpenAI).
+"""Run optional Azure capability checks using the backend's live development settings."""
 
-Reads key from env: AZURE_OPENAI_KEY
-Reproducible. Does NOT persist key to disk.
-"""
-import os, sys, json, base64, time, traceback
+import base64
+import json
+import sys
+import time
+import traceback
+
 from openai import OpenAI
 
-KEY = os.environ.get("AZURE_OPENAI_KEY")
-if not KEY:
-    sys.exit("Set AZURE_OPENAI_KEY env var.")
+from backend.config import get_settings
 
-ENDPOINT = "https://ai-for-security.services.ai.azure.com/openai/v1"
-DEPLOYMENT = os.environ.get("AZURE_OPENAI_DEPLOYMENT", "gpt-5.3-chat")
+settings = get_settings()
+if settings.ai_provider != "azure":
+    sys.exit("The live probe requires AI_PROVIDER=azure and a configured deployment.")
 
-client = OpenAI(base_url=ENDPOINT, api_key=KEY)
+client = OpenAI(base_url=settings.azure_openai_endpoint, api_key=settings.azure_openai_key)
 
 RESULTS = []
 
@@ -32,7 +32,7 @@ def record(name, ok, note, sample=None):
     print(f"\n[{'PASS' if ok else 'FAIL'}] {name} — {note}")
 
 def call(messages, tools=None, response_format=None, timeout=60):
-    kw = dict(model=DEPLOYMENT, messages=messages, timeout=timeout)
+    kw = dict(model=settings.azure_openai_deployment, messages=messages, timeout=timeout)
     if tools is not None:
         kw["tools"] = tools
     if response_format is not None:

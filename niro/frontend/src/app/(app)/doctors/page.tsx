@@ -64,7 +64,7 @@ export default function DoctorsDirectory() {
     <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-semibold text-[var(--color-foreground)]">ডাক্তার ডিরেক্টরি</h1>
-        <p className="mt-1 text-sm text-[var(--color-muted)]">বিশেষজ্ঞ ও যাচাইকৃত ডাক্তার খুঁজুন।</p>
+        <p className="mt-1 text-sm text-[var(--color-muted)]">নমুনা প্রোফাইল ও ফি শুধু ডেমোর জন্য। এখানে চিকিৎসকের নিবন্ধন যাচাই করা হয় না।</p>
       </header>
 
       <div className="grid gap-3 md:grid-cols-[1fr_180px_1fr]">
@@ -75,7 +75,7 @@ export default function DoctorsDirectory() {
           </select>
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          <span className="text-[var(--color-muted)]">ফি</span>
+          <span className="text-[var(--color-muted)]">নমুনা ফি</span>
           <select value={tier} onChange={(e) => { setTier(Number(e.target.value)); refresh(); }} className="rounded-lg border border-[var(--color-card-border)] bg-[var(--color-card)] px-3 py-2">
             {TIERS.map((t) => <option key={t.id} value={t.id}>{t.label_bn}</option>)}
           </select>
@@ -101,12 +101,12 @@ export default function DoctorsDirectory() {
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div>
                 <p className="font-semibold text-[var(--color-foreground)]">{d.full_name}</p>
-                <p className="mt-1 text-sm text-[var(--color-muted)]">BMDC {d.bmdc_number} · {d.specialties.slice(0, 3).join(" · ")}</p>
+                <p className="mt-1 text-sm text-[var(--color-muted)]">নমুনা নিবন্ধন: {d.bmdc_number} · {d.specialties.slice(0, 3).join(" · ")}</p>
                 {d.chambers[0] && <p className="mt-1 text-sm text-[var(--color-muted)]">{d.chambers[0].name}</p>}
               </div>
               <div className="text-left md:text-right">
                 <p className="text-lg font-semibold text-[var(--color-primary)]">৳{toBangla(d.fee_bdt)}</p>
-                <p className="text-sm text-[var(--color-muted)]">{d.rating_count > 0 ? `★ ${(d.rating_avg ?? 0).toFixed(1)} (${toBangla(d.rating_count)})` : "নতুন"}</p>
+                <p className="text-sm text-[var(--color-muted)]">{d.rating_count > 0 ? `★ ${toBangla((d.rating_avg ?? 0).toFixed(1))} (${toBangla(d.rating_count)})` : "নতুন"}</p>
                 <Link href={`/doctors/${d.id}`} className="mt-2 inline-flex text-sm font-medium text-[var(--color-primary)] hover:underline focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2 rounded-sm">
                   বিস্তারিত →
                 </Link>

@@ -4,7 +4,7 @@ Flow:
   1. POST /verifications  → patient requests review of a doc by a doctor.
      Server creates a Consent (async_review scope) + VerificationRequest (pending).
   2. POST /verifications/{id}/pay → MOCK: sleeps 2s, sets payment_status=paid.
-     (See docs/mocks.md M-2.)
+     (See docs/mocks.md.)
   3. Doctor sees it in /doctor/inbox (router doctor.py).
   4. Doctor submits review via POST /doctor/cases/{id}/review.
 """
@@ -22,8 +22,8 @@ from sqlalchemy.orm import Session
 
 from backend.db.models import (
     Consent,
-    Document,
     DoctorProfile,
+    Document,
     User,
     VerificationRequest,
     VerificationReview,
@@ -31,7 +31,6 @@ from backend.db.models import (
 from backend.db.session import get_db
 from backend.services import audit
 from backend.services.auth import current_user, require_patient
-
 
 router = APIRouter(prefix="/verifications", tags=["verifications"])
 
@@ -131,7 +130,7 @@ def pay(
     db: Session = Depends(get_db),
     user: User = Depends(require_patient),
 ) -> VerificationOut:
-    """Phase-1 mock — sleeps 2s then sets paid. See docs/mocks.md M-2."""
+    """Phase-1 mock — sleeps 2s then sets paid. See docs/mocks.md."""
     req = db.get(VerificationRequest, request_id)
     if req is None or req.patient_id != user.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "request not found")

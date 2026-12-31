@@ -18,7 +18,7 @@ import EmptyState from "@/components/EmptyState";
 import { useAppDashboard } from "@/components/app-shell/AppShellGate";
 import type { DashboardOut, DocumentOut, MetricSummary } from "@/lib/api";
 import { getMetrics } from "@/lib/api";
-import { timeAgoBn, toBangla } from "@/lib/i18n";
+import { accessScreenBn, timeAgoBn, toBangla } from "@/lib/i18n";
 
 export default function PatientHome() {
   const dashboard = useAppDashboard();
@@ -318,7 +318,7 @@ function RecentAccess({ dashboard }: { dashboard: DashboardOut }) {
           {dashboard.recent_access.map((item, index) => (
             <div key={`${item.viewed_at}-${index}`} className="rounded-xl border border-[var(--color-card-border)] bg-[var(--color-card)] px-4 py-3">
               <p className="font-medium text-[var(--color-foreground)]">{item.doctor_name ?? "অজানা ডাক্তার"}</p>
-              <p className="mt-1 text-sm text-[var(--color-muted)]">{screenLabelBn(item.screen)} · {timeAgoBn(item.viewed_at)}</p>
+              <p className="mt-1 text-sm text-[var(--color-muted)]">{accessScreenBn(item.screen)} · {timeAgoBn(item.viewed_at)}</p>
               <span className="mt-3 inline-flex rounded-full bg-[var(--color-accent-soft)] px-2 py-1 text-xs font-medium text-[var(--color-primary)]">
                 {item.context === "chamber" ? "চেম্বার" : "অনলাইন"}
               </span>
@@ -355,19 +355,6 @@ function kindLabelBn(kind: DocumentOut["kind"]): string {
       return "ডিসচার্জ সামারি";
     default:
       return "অন্য ডকুমেন্ট";
-  }
-}
-
-function screenLabelBn(screen: string): string {
-  switch (screen) {
-    case "case_summary":
-      return "কেস সামারি";
-    case "timeline":
-      return "টাইমলাইন";
-    case "document":
-      return "ডকুমেন্ট";
-    default:
-      return screen;
   }
 }
 

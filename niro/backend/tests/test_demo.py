@@ -1,3 +1,4 @@
+import secrets
 from datetime import date
 
 import pymupdf
@@ -24,6 +25,24 @@ def test_credentials_required_for_azure_only():
     with pytest.raises(ValidationError, match="AZURE_OPENAI_KEY"):
         Settings(ai_provider="azure", azure_openai_key="", _env_file=None)
     assert isinstance(get_provider(), DemoProvider)
+
+
+def test_azure_uses_explicit_resource_and_deployment():
+    values = {
+        "ai_provider": "azure",
+        "azure_openai_key": secrets.token_hex(16),
+        "azure_openai_endpoint": "",
+        "azure_openai_deployment": "",
+    }
+    with pytest.raises(ValidationError, match="AZURE_OPENAI_ENDPOINT"):
+        Settings(_env_file=None, **values)
+    values["azure_openai_endpoint"] = "https://example.invalid/openai/v1/"
+    with pytest.raises(ValidationError, match="AZURE_OPENAI_DEPLOYMENT"):
+        Settings(_env_file=None, **values)
+    values["azure_openai_deployment"] = "sample-vision"
+    settings = Settings(_env_file=None, **values)
+    assert settings.azure_openai_endpoint == "https://example.invalid/openai/v1"
+    assert settings.azure_openai_deployment == "sample-vision"
 
 
 @pytest.mark.parametrize(

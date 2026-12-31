@@ -1,15 +1,11 @@
-"""SQLAlchemy engine + session factory.
+"""Synchronous PostgreSQL sessions for FastAPI and the seed commands (D-008)."""
 
-Sync SQLAlchemy 2.0. Async wasn't picked because AI calls dominate latency;
-DB calls are <10ms each and sync is simpler to test. See docs/decisions.md D-008.
-"""
 from collections.abc import Generator
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from backend.config import get_settings
-
 
 _settings = get_settings()
 

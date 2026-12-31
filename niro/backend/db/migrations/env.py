@@ -7,14 +7,12 @@ left blank.
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import engine_from_config, pool
-
 from backend.config import get_settings
-from backend.db.base import Base
 
 # Import models so they register on Base.metadata for autogenerate.
 from backend.db import models  # noqa: F401
-
+from backend.db.base import Base
+from sqlalchemy import engine_from_config, pool
 
 config = context.config
 if config.config_file_name is not None:

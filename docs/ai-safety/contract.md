@@ -1,154 +1,31 @@
-# AI Safety — Contract
+# AI provider contract
 
-> **Canonical reference:** [`DESIGN.md §5`](../../DESIGN.md#5-ai-integration-contract).
-> This file documents what's **actually built** through Day-5 Fix #8.
+Niro uses AI to extract information, explain a report in Bangla, and flag concerns for a clinician. **It must not diagnose, prescribe, or tell a patient to change a dose.** A passing policy check is not proof that an explanation is correct.
 
-## The interface — `backend/ai/provider.py`
+## Provider selection
 
-```python
-class AIProvider(ABC):
-    def analyze_document(
-        image_or_pdf_bytes: bytes,
-        mime: str,
-        hint_kind: DocKind | None = None,
-        history: list[DocumentAnalysis] | None = None,
-    ) -> DocumentAnalysis: ...
+The [provider factory and typed responses](../../niro/backend/ai/provider.py) define the interface. [Settings](../../niro/backend/config.py) select the implementation through `AI_PROVIDER`.
 
-    def prepare_case_summary(
-        target_analysis: DocumentAnalysis,
-        history: list[DocumentAnalysis],
-    ) -> CaseSummary: ...
-```
-
-**Two methods cover the entire AI surface in Niro.** No feature code
-talks to OpenAI directly — everything goes through these.
-
-### Wire shapes (TypedDicts in `provider.py`)
-
-`DocumentAnalysis`:
-```python
-{
-    "kind": "prescription" | "lab_report" | "discharge" | "other",
-    "structured": dict,        # medications[], values[], patient, diagnosis
-    "explanation_bn": str,
-    "red_flags": list[{"label_bn": str, "severity": "info"|"warn"|"danger"}],
-    "questions_bn": list[str],
-    "confidence": float,       # 0..1
-    "model_name": str, "model_version": str,
-    "prompt_sha256": str, "output_sha256": str,
-    "latency_ms": int,
-}
-```
-
-`CaseSummary` (for the doctor):
-```python
-{
-    "patient_summary_bn": str,
-    "current_medications": list[StructuredMedication],
-    "ai_concerns": list[{"claim_id": str, "claim_bn": str, "severity": str}],
-    "questions_for_doctor": list[str],
-    "referenced_history": list[str],
-    "model_name": str, "model_version": str,
-    "prompt_sha256": str, "output_sha256": str,
-}
-```
-
-## Implementations
-
-| Class | Module | Status |
+| Provider | Behavior | What it can demonstrate |
 |---|---|---|
-| `AzureOpenAIProvider` | `backend/ai/azure.py` | **Active (D-004)** |
-| `ClaudeProvider` | (not yet) | Fallback — Phase F if needed |
-| `GeminiProvider` | (not yet) | Fallback — Phase F if needed |
+| [`demo`](../../niro/backend/ai/demo.py) | Matches bundled lab PNGs by hash and returns fixture values. Restricted to `dev` and `test`. | Repeatable upload, analysis, chat, trends, and doctor review without network inference. It cannot measure model quality. |
+| [`azure`](../../niro/backend/ai/azure.py) | Sends supported images or rendered PDF pages to the configured Azure OpenAI deployment. | Live inference on synthetic documents. Requires a separate [configuration](../dev-setup.md#4-configure-live-inference) and may incur charges. |
 
-Provider selected via `AI_PROVIDER` env var. Factory:
-`backend.ai.provider.get_provider()` returns the cached instance.
+## Operations
 
-## Hard rules (enforced)
-
-1. **AI never gives final medical advice.** Banned imperative phrases
-   scanned post-call by `ai/policy.py`. A hit raises `AIPolicyViolation`
-   which the analyze route catches → audit + 422 response.
-2. **Every AI call wrapped by audit logging.** `analyses.py` and
-   `doctor.py` (case-summary path) both record an `ai.*` event.
-3. **Confidence threshold = 0.5.** Below this, `recommend_human_review`
-   is `True` and the UI surfaces an explicit "ask a doctor" CTA.
-4. **Unreadable documents fail closed.** PDFs that PyMuPDF cannot decode
-   raise `DocumentReadError` (defined in `ai/provider.py`) which the
-   analyze route catches → `ai.document_unreadable` audit event + 422
-   response. No silent garbage analysis, no 500.
-
-## Banned phrase patterns (`ai/policy.py`)
-
-Bangla:
-- `আপনি ... গ্রহণ করুন` (you should take ...)
-- `আপনি ... খান`
-- `ডোজ বাড়ান/কমান/পরিবর্তন`
-- `নতুন ওষুধ নিন/শুরু করুন`
-- `আপনার ... আছে।` (confident diagnosis)
-
-English:
-- `you should take`
-- `increase/decrease your dose`
-- `start taking ...`
-- `you have <disease>` (regex with -itis/-emia/-osis/etc.)
-
-False-positive risk: medication names matching patterns. We accept
-this — if the linter trips, we ask for human review rather than show
-the output.
-
-## Prompts (`ai/prompts.py`)
-
-All prompts versioned with a constant. Bump the patch version when
-you edit a prompt body. Version is written to
-`audit_log.detail.prompt_version`.
-
-| Constant | Version |
-|---|---|
-| `PRESCRIPTION_PROMPT_BN` | `rx-bn-v1.0` |
-| `LAB_REPORT_PROMPT_BN` | `lab-bn-v1.0` |
-| `HISTORY_INTRO_BN` | `hist-bn-v1.0` |
-| `CASE_SUMMARY_PROMPT_BN` | `case-bn-v1.0` |
-
-In history-aware mode the analyze prompt is concatenated with
-`HISTORY_INTRO_BN` + a summary of the last 3 analyses (medications +
-short explanation). `prompt_version` becomes e.g. `rx-bn-v1.0+hist-bn-v1.0`.
-
-## Calibration
-
-Each prompt asks for `_meta.confidence` (0–1). Defaults to 0.7 if
-missing. UI mapping:
-
-| Confidence | UI tone | Behavior |
+| Method | Caller | Result |
 |---|---|---|
-| `≥ 0.85` | Green | Show as authoritative |
-| `0.5–0.85` | Amber | Show with caveat |
-| `< 0.5` | Red | Show + auto-suggest human review |
+| `analyze_document` | [Analysis route](../../niro/backend/api/routers/analyses.py) | `DocumentAnalysis`: structured observations, report metadata, Bangla explanation, flags, and questions. The caller can include a question and up to three recent analyses. |
+| `chat_about_analysis` | [Report chat](../../niro/backend/api/routers/chat.py) | `ChatReply`: an answer grounded in the stored analysis and conversation. The demo supports one [sample question](../demo/local-tour.md#accounts). |
+| `prepare_case_summary` | [Doctor case](../../niro/backend/api/routers/doctor.py) | `CaseSummary`: a summary of the target analysis and supplied history for clinician review. |
 
-## Latency we've actually measured
+Azure receives images, not PDF bytes. Only the first five pages of a PDF are rendered at 200 DPI. See [PDF handling](../architecture/api-surface.md#pdf-handling). Keep prompt versions with the [prompt definitions](../../niro/backend/ai/prompts.py).
 
-| Call | Latency |
-|---|---|
-| Bangla text only | 1-3s |
-| Structured JSON from text | 2-4s |
-| Vision (prescription) + structured | 8-12s |
-| Vision (lab) + Bangla + history-aware | 15-24s |
-| Case summary (text + history) | 5-9s |
-| Probe small call | 1.27s (last run) |
+## Output checks
 
-## Operational notes
+- Both providers call the [Bangla and English policy linter](../../niro/backend/ai/policy.py). It detects specific patterns of prohibited advice, not every unsafe or incorrect statement. Preserve the medical disclaimer wherever the app shows AI output.
+- A policy violation during analysis or chat produces an audit event and HTTP 422. An unreadable document during analysis produces `ai.document_unreadable` and HTTP 422.
+- For an analysis with confidence below `0.5`, the API sets `recommend_human_review`. Confidence is not a calibrated probability of clinical accuracy. The demo uses fixed values.
+- Record every AI call through the [audit service](../../niro/backend/services/audit.py). Use identifiers, model metadata, and hashes rather than report content or conversation text. See [audit logging](audit-logging.md).
 
-- **Auth header:** `Authorization: Bearer <key>` (NOT `api-key:`).
-- **`max_tokens` rejected** by `gpt-chat-latest` — use `max_completion_tokens` or omit. We omit.
-- **Image format:** `data:` URI with base64-encoded PNG/JPEG/WebP. Azure OpenAI's `image_url` block does **not** accept `application/pdf`.
-- **PDF handling (Fix #8 / D-013):** PDFs uploaded by patients are rasterized server-side via PyMuPDF in `_data_uris_for` (`backend/ai/azure.py`) at **200 DPI**, capped at **`_PDF_MAX_PAGES = 5`** pages. Each rendered page becomes its own `image_url` content block in the same chat message. When `len(uris) > 1` the user prompt is suffixed with `(multi-page PDF; analyze all pages as one document)`. Pages 6+ are silently dropped — UI does not yet warn. PyMuPDF is AGPL-3.0; **swap to `pypdfium2` before commercial launch** (OQ-17).
-- **JSON output:** always pass `response_format={"type":"json_object"}`.
-- **History context:** capped at last 3 analyses to keep prompt size manageable.
-
-## Phase F additions
-
-- [ ] Golden test set (`niro/backend/tests/golden/`) — 5 fixed images with expected keys
-- [ ] Prompt regression detection in CI
-- [ ] Cost tracking script summing tokens × Azure unit cost
-- [ ] Claude provider implementation (fallback)
-- [ ] Gemini provider implementation (fallback)
+The [provider tests](../../niro/backend/tests/test_demo.py) exercise policy examples, fixture rejection, and the PDF page cap. The [workflow tests](../../niro/backend/tests/test_flow.py) check audit hashes and the synthetic record. Neither evaluates live model accuracy.

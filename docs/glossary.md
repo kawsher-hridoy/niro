@@ -10,7 +10,7 @@ Add new entries as they come up.
 | **Niro** (নিরো) | Project name. From Bangla *Nirog* (নীরোগ) — "disease-free". |
 | **ICADHI** | IEEE International Congress on AI & Digital Health Innovations. Niro earned 1st Runner-Up in the 2026 Project Showcasing Competition. |
 | **DIU** | Daffodil International University. Hosted ICADHI 2026. |
-| **PWA** | Progressive Web App. Niro's frontend is a PWA, not a native app. |
+| **PWA** | Progressive Web App. Offline use and installation are proposals, not features of the local tour. |
 
 ## Bangla terms used in UI / docs
 
@@ -34,6 +34,8 @@ Add new entries as they come up.
 
 ## Bangla numerals
 
+| Arabic digits | Bangla digits |
+|---|---|
 | 0 | ০ |
 | 1 | ১ |
 | 2 | ২ |
@@ -96,16 +98,16 @@ Common in Bangladeshi prescriptions:
 | **DGDA** | Directorate General of Drug Administration. Maintains the BD drug formulary. |
 | **DGHS** | Directorate General of Health Services. Public health authority. |
 | **EPI** | Expanded Programme on Immunization. BD national vaccination program. |
-| **DPA 2023** | Bangladesh Data Protection Act 2023. Niro must comply with deletion, export, and consent provisions. |
+| **Data protection** | Legal requirements for a hosted service require independent review. See [privacy boundaries](ai-safety/security-compliance.md). |
 | **DHS** | Demographic and Health Survey. Public data source for population-health analytics. |
 
 ## Niro-internal acronyms
 
 | Term | Meaning |
 |---|---|
-| **PHI** | Protected Health Information. Patient data we encrypt and never log. |
+| **PHI** | Protected health information. Never include patient data in logs or the local demo. |
 | **EMR** | Electronic Medical Record. What Niro's patient profile effectively is. |
-| **RAG** | Retrieval-Augmented Generation. Used over DGDA formulary for drug interactions. |
+| **RAG** | Retrieval-augmented generation. Formulary retrieval is proposed, not part of the current providers. |
 | **ADR** | Architecture Decision Record. Stored in `docs/adr/`. |
 | **AIProvider** | The abstract base class in `niro/backend/ai/provider.py`. All AI calls go through it. |
 | **AuditWriter** | The service that appends to `audit_log`. One row per AI call. |

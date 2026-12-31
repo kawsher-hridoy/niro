@@ -35,10 +35,8 @@ jobs:
           version: '0.11.2'
       - name: Install locked Python dependencies
         run: uv sync --project niro/backend --locked --python 3.12 --extra dev
-      - name: Check Python errors and lint demo code
-        run: |
-          niro/backend/.venv/bin/ruff check --select E9,F63,F7,F82 niro/backend
-          niro/backend/.venv/bin/ruff check niro/backend/ai/demo.py niro/backend/seeds/demo.py niro/backend/tests
+      - name: Lint backend and documentation checker
+        run: niro/backend/.venv/bin/ruff check niro/backend niro/scripts/check_docs.py
       - name: Apply migrations and run unit and integration tests
         working-directory: niro
         env:

@@ -39,7 +39,7 @@ Rationale. What does this approach buy us that the alternatives don't?
 
 - `path/to/file.py`
 - `docs/section/file.md`
-- `DESIGN.md §N` (if applicable)
+- Relevant [architecture guide](../architecture/overview.md) or [engineering decision](../decisions.md)
 
 ## Revisit when
 

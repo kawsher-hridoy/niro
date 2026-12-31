@@ -1,31 +1,31 @@
 """Product and technical documentation with admin-controlled visibility."""
+
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from importlib.metadata import version
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
-from sqlalchemy import desc, func, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from backend.db.models import (
     Analysis,
     ChamberSession,
-    Consent,
     Conversation,
-    Document,
-    DoctorProfile,
     DocsConfig,
     DocsSection,
     DocsTeamMember,
+    DoctorProfile,
+    Document,
     HealthMetric,
     User,
     VerificationRequest,
 )
 from backend.db.session import get_db
-from backend.services.auth import current_user, require_admin
-
+from backend.services.auth import require_admin
 
 router = APIRouter(tags=["docs"])
 
@@ -141,7 +141,10 @@ def is_docs_available(db: Session) -> tuple[bool, str | None]:
 
     # Check time window if set
     if config.start_datetime and now < config.start_datetime:
-        return False, f"Documentation will be available from {config.start_datetime.strftime('%B %d, %Y')}"
+        return (
+            False,
+            f"Documentation will be available from {config.start_datetime.strftime('%B %d, %Y')}",
+        )
 
     if config.end_datetime and now > config.end_datetime:
         return False, "Documentation access period has ended"
@@ -158,9 +161,7 @@ def get_docs_config(db: Session = Depends(get_db)) -> DocsConfigOut:
     config = db.get(DocsConfig, 1)
     if not config:
         return DocsConfigOut(
-            is_available=False,
-            is_public=False,
-            message="Documentation not configured"
+            is_available=False, is_public=False, message="Documentation not configured"
         )
 
     available, message = is_docs_available(db)
@@ -170,7 +171,7 @@ def get_docs_config(db: Session = Depends(get_db)) -> DocsConfigOut:
         is_public=config.is_public,
         start_datetime=config.start_datetime,
         end_datetime=config.end_datetime,
-        message=message
+        message=message,
     )
 
 
@@ -181,19 +182,18 @@ def get_docs_sections(db: Session = Depends(get_db)) -> list[DocsSectionOut]:
     if not available:
         raise HTTPException(status.HTTP_403_FORBIDDEN, message or "Documentation not available")
 
-    sections = db.execute(
-        select(DocsSection)
-        .where(DocsSection.is_published == True)
-        .order_by(DocsSection.order)
-    ).scalars().all()
+    sections = (
+        db.execute(
+            select(DocsSection)
+            .where(DocsSection.is_published.is_(True))
+            .order_by(DocsSection.order)
+        )
+        .scalars()
+        .all()
+    )
 
     return [
-        DocsSectionOut(
-            section_key=s.section_key,
-            title=s.title,
-            content=s.content,
-            order=s.order
-        )
+        DocsSectionOut(section_key=s.section_key, title=s.title, content=s.content, order=s.order)
         for s in sections
     ]
 
@@ -205,11 +205,15 @@ def get_docs_team(db: Session = Depends(get_db)) -> list[DocsTeamMemberOut]:
     if not available:
         raise HTTPException(status.HTTP_403_FORBIDDEN, message or "Documentation not available")
 
-    members = db.execute(
-        select(DocsTeamMember)
-        .where(DocsTeamMember.is_published == True)
-        .order_by(DocsTeamMember.order)
-    ).scalars().all()
+    members = (
+        db.execute(
+            select(DocsTeamMember)
+            .where(DocsTeamMember.is_published.is_(True))
+            .order_by(DocsTeamMember.order)
+        )
+        .scalars()
+        .all()
+    )
 
     return [
         DocsTeamMemberOut(
@@ -218,7 +222,7 @@ def get_docs_team(db: Session = Depends(get_db)) -> list[DocsTeamMemberOut]:
             role=m.role,
             email=m.email,
             photo_url=m.photo_url,
-            order=m.order
+            order=m.order,
         )
         for m in members
     ]
@@ -233,12 +237,20 @@ def get_docs_live_stats(db: Session = Depends(get_db)) -> DocsLiveStatsOut:
 
     total_users = db.query(func.count(User.id)).scalar() or 0
     total_patients = db.query(func.count(User.id)).filter(User.role == "patient").scalar() or 0
-    total_doctors = db.query(func.count(DoctorProfile.user_id)).filter(DoctorProfile.verified == True).scalar() or 0
+    total_doctors = (
+        db.query(func.count(DoctorProfile.user_id))
+        .filter(DoctorProfile.verified.is_(True))
+        .scalar()
+        or 0
+    )
     total_documents = db.query(func.count(Document.id)).scalar() or 0
     total_analyses = db.query(func.count(Analysis.id)).scalar() or 0
-    total_verifications = db.query(func.count(VerificationRequest.id)).filter(
-        VerificationRequest.payment_status == "paid"
-    ).scalar() or 0
+    total_verifications = (
+        db.query(func.count(VerificationRequest.id))
+        .filter(VerificationRequest.payment_status == "paid")
+        .scalar()
+        or 0
+    )
     avg_confidence = db.query(func.avg(Analysis.confidence)).scalar() or 0.0
     total_health_metrics = db.query(func.count(HealthMetric.id)).scalar() or 0
     total_conversations = db.query(func.count(Conversation.id)).scalar() or 0
@@ -267,61 +279,64 @@ def get_docs_features(db: Session = Depends(get_db)) -> list[DocsFeatureOut]:
 
     total_documents = db.query(func.count(Document.id)).scalar() or 0
     total_analyses = db.query(func.count(Analysis.id)).scalar() or 0
-    total_verifications = db.query(func.count(VerificationRequest.id)).filter(
-        VerificationRequest.payment_status == "paid"
-    ).scalar() or 0
+    total_verifications = (
+        db.query(func.count(VerificationRequest.id))
+        .filter(VerificationRequest.payment_status == "paid")
+        .scalar()
+        or 0
+    )
     total_conversations = db.query(func.count(Conversation.id)).scalar() or 0
     total_health_metrics = db.query(func.count(HealthMetric.id)).scalar() or 0
     total_chamber_sessions = db.query(func.count(ChamberSession.id)).scalar() or 0
 
     return [
         DocsFeatureOut(
-            name="AI Document Analysis",
-            description="Upload prescriptions and lab reports, get AI-powered Bangla explanations",
+            name="রিপোর্টের ব্যাখ্যা",
+            description="ডেমোতে নমুনা রিপোর্টের পূর্বনির্ধারিত বাংলা ব্যাখ্যা দেখা যায়।",
             status="live",
-            count=int(total_analyses)
+            count=int(total_analyses),
         ),
         DocsFeatureOut(
-            name="Document Upload & Storage",
-            description="Secure cloud storage for all medical documents",
+            name="মূল নথি",
+            description="মূল রিপোর্ট স্থানীয় ডিস্কে রাখা হয়। ফলাফলের সঙ্গে সেটি মিলিয়ে দেখা যায়।",
             status="live",
-            count=int(total_documents)
+            count=int(total_documents),
         ),
         DocsFeatureOut(
-            name="Doctor Verification",
-            description="On-demand doctor review of AI analysis",
-            status="live",
-            count=int(total_verifications)
+            name="নমুনা পর্যালোচনা",
+            description="কাল্পনিক চিকিৎসকের অ্যাকাউন্টে অনুরোধ দেখা যায়। ফি ও পেমেন্ট পরীক্ষামূলক।",
+            status="beta",
+            count=int(total_verifications),
         ),
         DocsFeatureOut(
-            name="Document Chat",
-            description="Ask follow-up questions about your analysis",
+            name="রিপোর্ট নিয়ে প্রশ্ন",
+            description="প্রতিটি রিপোর্টের কথোপকথন আলাদা। ডেমোতে HbA1c নিয়ে একটি নির্দিষ্ট প্রশ্নের উত্তর পাওয়া যায়।",
             status="live",
-            count=int(total_conversations)
+            count=int(total_conversations),
         ),
         DocsFeatureOut(
-            name="Health Metrics Tracking",
-            description="Automatic extraction and trending of lab values",
+            name="ফলাফলের পরিবর্তন",
+            description="রিপোর্টের তারিখ অনুযায়ী একই পরীক্ষার একাধিক ফলাফল তুলনা করা যায়।",
             status="live",
-            count=int(total_health_metrics)
+            count=int(total_health_metrics),
         ),
         DocsFeatureOut(
-            name="Chamber QR Sessions",
-            description="Real-time profile sharing in doctor's chamber",
+            name="চেম্বার সেশন",
+            description="QR কোডের মাধ্যমে সাময়িকভাবে তথ্য ভাগ করার প্রক্রিয়া পরীক্ষা করা যায়।",
             status="live",
-            count=int(total_chamber_sessions)
+            count=int(total_chamber_sessions),
         ),
         DocsFeatureOut(
-            name="Consent Management",
-            description="Granular, time-bound access control for doctors",
+            name="সম্মতি",
+            description="প্রতিটি কেস পর্যালোচনার জন্য রোগীর সময়সীমাবদ্ধ অনুমতি প্রয়োজন।",
             status="live",
-            count=None
+            count=None,
         ),
         DocsFeatureOut(
-            name="Audit Logging",
-            description="Complete access trail for patient transparency",
+            name="অ্যাক্সেস লগ",
+            description="নমুনা চিকিৎসক কখন কেস দেখেছেন তা রোগীর অ্যাকাউন্টে দেখা যায়।",
             status="live",
-            count=None
+            count=None,
         ),
     ]
 
@@ -337,42 +352,46 @@ def get_docs_tech_stack(db: Session = Depends(get_db)) -> list[DocsTechStackOut]
         DocsTechStackOut(
             category="Frontend",
             items=[
-                {"name": "Next.js", "version": "16.2.6", "purpose": "React framework with App Router"},
-                {"name": "React", "version": "19.2", "purpose": "UI library"},
-                {"name": "Tailwind CSS", "version": "4", "purpose": "Utility-first styling"},
-                {"name": "TypeScript", "version": "5.x", "purpose": "Type safety"},
-            ]
+                {"name": "Next.js", "version": "16", "purpose": "ওয়েব অ্যাপ ও পেজ রাউটিং"},
+                {"name": "React", "version": "19", "purpose": "ইন্টারফেসের উপাদান"},
+                {"name": "Tailwind CSS", "version": "4", "purpose": "বিন্যাস ও থিম"},
+                {"name": "TypeScript", "version": "5", "purpose": "টাইপ যাচাই"},
+            ],
         ),
         DocsTechStackOut(
             category="Backend",
             items=[
-                {"name": "FastAPI", "version": "0.115", "purpose": "Python web framework"},
-                {"name": "SQLAlchemy", "version": "2.0", "purpose": "ORM"},
-                {"name": "Alembic", "version": "1.14", "purpose": "Database migrations"},
-                {"name": "Pydantic", "version": "2.x", "purpose": "Data validation"},
-            ]
+                {"name": name, "version": version(name), "purpose": purpose}
+                for name, purpose in (
+                    ("FastAPI", "ওয়েব অ্যাপের API"),
+                    ("SQLAlchemy", "ডেটাবেসের সঙ্গে যোগাযোগ"),
+                    ("Alembic", "ডেটাবেসের কাঠামো হালনাগাদ"),
+                    ("Pydantic", "তথ্যের ধরন যাচাই"),
+                )
+            ],
         ),
         DocsTechStackOut(
             category="Database",
             items=[
-                {"name": "PostgreSQL", "version": "16", "purpose": "Primary database"},
-                {"name": "pgvector", "version": "0.5", "purpose": "Vector similarity (planned)"},
-            ]
+                {"name": "PostgreSQL", "version": "16", "purpose": "রেকর্ড, পরিমাপ ও সম্মতির তথ্য"},
+                {"name": "স্থানীয় ডিস্ক", "version": "", "purpose": "মূল নথি সংরক্ষণ"},
+            ],
         ),
         DocsTechStackOut(
             category="AI & ML",
             items=[
-                {"name": "Azure OpenAI", "version": "gpt-chat-latest", "purpose": "Vision + Bangla generation"},
-                {"name": "PyMuPDF", "version": "1.24", "purpose": "PDF rasterization"},
-            ]
-        ),
-        DocsTechStackOut(
-            category="Infrastructure",
-            items=[
-                {"name": "Azure VM", "version": "Standard_B2s", "purpose": "Application hosting"},
-                {"name": "Caddy", "version": "2.x", "purpose": "Reverse proxy + TLS"},
-                {"name": "systemd", "version": "-", "purpose": "Process management"},
-            ]
+                {"name": "DemoProvider", "version": "", "purpose": "নমুনা ডেটা ও পূর্বনির্ধারিত উত্তর"},
+                {
+                    "name": "Azure OpenAI",
+                    "version": "",
+                    "purpose": "আলাদা সেটআপে মডেলের সাহায্যে বিশ্লেষণ",
+                },
+                {
+                    "name": "PyMuPDF",
+                    "version": version("PyMuPDF"),
+                    "purpose": "PDF পৃষ্ঠা থেকে ছবি তৈরি",
+                },
+            ],
         ),
     ]
 
@@ -382,9 +401,7 @@ def get_docs_tech_stack(db: Session = Depends(get_db)) -> list[DocsTechStackOut]
 
 @router.patch("/docs/config", response_model=DocsConfigOut)
 def update_docs_config(
-    body: DocsConfigUpdateIn,
-    db: Session = Depends(get_db),
-    user: User = Depends(require_admin)
+    body: DocsConfigUpdateIn, db: Session = Depends(get_db), user: User = Depends(require_admin)
 ) -> DocsConfigOut:
     """Update docs visibility and scheduling (admin only)."""
     config = db.get(DocsConfig, 1)
@@ -411,15 +428,13 @@ def update_docs_config(
         is_public=config.is_public,
         start_datetime=config.start_datetime,
         end_datetime=config.end_datetime,
-        message=message
+        message=message,
     )
 
 
 @router.post("/docs/sections", response_model=DocsSectionOut, status_code=status.HTTP_201_CREATED)
 def create_docs_section(
-    body: DocsSectionCreateIn,
-    db: Session = Depends(get_db),
-    user: User = Depends(require_admin)
+    body: DocsSectionCreateIn, db: Session = Depends(get_db), user: User = Depends(require_admin)
 ) -> DocsSectionOut:
     """Create a new documentation section (admin only)."""
     # Check if section_key already exists
@@ -428,14 +443,16 @@ def create_docs_section(
     ).scalar_one_or_none()
 
     if existing:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Section '{body.section_key}' already exists")
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, f"Section '{body.section_key}' already exists"
+        )
 
     section = DocsSection(
         section_key=body.section_key,
         title=body.title,
         content=body.content,
         order=body.order,
-        is_published=body.is_published
+        is_published=body.is_published,
     )
     db.add(section)
     db.commit()
@@ -444,7 +461,7 @@ def create_docs_section(
         section_key=section.section_key,
         title=section.title,
         content=section.content,
-        order=section.order
+        order=section.order,
     )
 
 
@@ -453,7 +470,7 @@ def update_docs_section(
     section_key: str,
     body: DocsSectionUpdateIn,
     db: Session = Depends(get_db),
-    user: User = Depends(require_admin)
+    user: User = Depends(require_admin),
 ) -> DocsSectionOut:
     """Update a documentation section (admin only)."""
     section = db.execute(
@@ -479,15 +496,13 @@ def update_docs_section(
         section_key=section.section_key,
         title=section.title,
         content=section.content,
-        order=section.order
+        order=section.order,
     )
 
 
 @router.delete("/docs/sections/{section_key}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_docs_section(
-    section_key: str,
-    db: Session = Depends(get_db),
-    user: User = Depends(require_admin)
+    section_key: str, db: Session = Depends(get_db), user: User = Depends(require_admin)
 ) -> None:
     """Delete a documentation section (admin only)."""
     section = db.execute(
@@ -503,9 +518,7 @@ def delete_docs_section(
 
 @router.post("/docs/team", response_model=DocsTeamMemberOut, status_code=status.HTTP_201_CREATED)
 def create_team_member(
-    body: DocsTeamMemberCreateIn,
-    db: Session = Depends(get_db),
-    user: User = Depends(require_admin)
+    body: DocsTeamMemberCreateIn, db: Session = Depends(get_db), user: User = Depends(require_admin)
 ) -> DocsTeamMemberOut:
     """Add a team member (admin only)."""
     member = DocsTeamMember(
@@ -514,7 +527,7 @@ def create_team_member(
         email=body.email,
         photo_url=body.photo_url,
         order=body.order,
-        is_published=body.is_published
+        is_published=body.is_published,
     )
     db.add(member)
     db.commit()
@@ -525,7 +538,7 @@ def create_team_member(
         role=member.role,
         email=member.email,
         photo_url=member.photo_url,
-        order=member.order
+        order=member.order,
     )
 
 
@@ -534,7 +547,7 @@ def update_team_member(
     member_id: str,
     body: DocsTeamMemberUpdateIn,
     db: Session = Depends(get_db),
-    user: User = Depends(require_admin)
+    user: User = Depends(require_admin),
 ) -> DocsTeamMemberOut:
     """Update a team member (admin only)."""
     import uuid
@@ -542,7 +555,7 @@ def update_team_member(
     try:
         member_uuid = uuid.UUID(member_id)
     except ValueError:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Invalid member ID")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Invalid member ID") from None
 
     member = db.get(DocsTeamMember, member_uuid)
     if not member:
@@ -569,15 +582,13 @@ def update_team_member(
         role=member.role,
         email=member.email,
         photo_url=member.photo_url,
-        order=member.order
+        order=member.order,
     )
 
 
 @router.delete("/docs/team/{member_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_team_member(
-    member_id: str,
-    db: Session = Depends(get_db),
-    user: User = Depends(require_admin)
+    member_id: str, db: Session = Depends(get_db), user: User = Depends(require_admin)
 ) -> None:
     """Remove a team member (admin only)."""
     import uuid
@@ -585,7 +596,7 @@ def delete_team_member(
     try:
         member_uuid = uuid.UUID(member_id)
     except ValueError:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Invalid member ID")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Invalid member ID") from None
 
     member = db.get(DocsTeamMember, member_uuid)
     if not member:

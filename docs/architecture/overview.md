@@ -30,6 +30,15 @@ flowchart TB
 3. The selected provider returns structured data and Bangla explanation.
 4. The policy linter checks output before the analysis and normalized metric rows are committed.
 5. Patient pages use the stored analysis, conversation, and metric APIs.
-6. Doctor pages call `ConsentGuard` before reading patient data and append access events.
+6. The backend checks active consent before serving a doctor case and records the view in the patient's access history.
 
-See [`DESIGN.md`](../../DESIGN.md) for the full system design and [`data-model.md`](data-model.md) for migration details.
+## Follow a request
+
+| Workflow | Implementation | Guide |
+|---|---|---|
+| Upload and retrieve a report | [Document routes](../../niro/backend/api/routers/documents.py) | [File storage](storage.md) |
+| Explain a report and answer questions | [Analysis](../../niro/backend/api/routers/analyses.py) and [chat](../../niro/backend/api/routers/chat.py) | [Provider contract](../ai-safety/contract.md) |
+| Compare values over time | [Profile routes](../../niro/backend/api/routers/profile.py) | [Data model and migrations](data-model.md) |
+| Review a case and trace access | [Doctor routes](../../niro/backend/api/routers/doctor.py) and [consent service](../../niro/backend/services/consent.py) | [Audit events](../ai-safety/audit-logging.md) |
+
+See the [API guide](api-surface.md) for the running schema and [demo boundaries](../mocks.md) for the parts that are simulated.

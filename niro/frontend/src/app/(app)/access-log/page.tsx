@@ -3,7 +3,7 @@
 import { AlertCircle, ShieldCheck } from "lucide-react";
 import EmptyState from "@/components/EmptyState";
 import { apiGet, ApiError, type AccessLogEntry } from "@/lib/api";
-import { timeAgoBn } from "@/lib/i18n";
+import { accessScreenBn, timeAgoBn } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 
 export default function AccessLogPage() {
@@ -50,7 +50,7 @@ export default function AccessLogPage() {
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="font-medium text-[var(--color-foreground)]">{i.doctor_name ?? "অজানা"}</p>
-                <p className="mt-1 text-sm text-[var(--color-muted)]">{screenLabelBn(i.screen)}{i.location ? ` · ${i.location}` : ""}</p>
+                <p className="mt-1 text-sm text-[var(--color-muted)]">{accessScreenBn(i.screen)}{i.location ? ` · ${i.location === "async" ? "অনলাইন" : i.location}` : ""}</p>
               </div>
               <span className="text-xs text-[var(--color-muted)]">{timeAgoBn(i.viewed_at)}</span>
             </div>
@@ -59,15 +59,6 @@ export default function AccessLogPage() {
       </div>}
     </div>
   );
-}
-
-function screenLabelBn(s: string): string {
-  switch (s) {
-    case "case_summary": return "কেস সামারি দেখেছেন";
-    case "timeline": return "টাইমলাইন দেখেছেন";
-    case "document": return "ডকুমেন্ট দেখেছেন";
-    default: return s;
-  }
 }
 
 function InlineError({ message, onRetry }: { message: string; onRetry: () => void }) {

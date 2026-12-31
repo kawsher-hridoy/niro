@@ -64,13 +64,13 @@ export default function DoctorProfilePage({ params }: { params: Promise<{ id: st
     <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-semibold text-[var(--color-foreground)]">{d.full_name}</h1>
-        <p className="mt-1 text-sm text-[var(--color-muted)]">BMDC {d.bmdc_number} · {d.specialties.join(" · ")}</p>
+        <p className="mt-1 text-sm text-[var(--color-muted)]">নমুনা নিবন্ধন: {d.bmdc_number} · {d.specialties.join(" · ")}</p>
         {d.bio && <p className="mt-3 text-sm text-[var(--color-muted)]">{d.bio}</p>}
       </header>
 
       <section className="grid gap-4 md:grid-cols-2">
-        <Card title="যাচাই ফি" value={`৳${toBangla(d.fee_bdt)}`} />
-        <Card title="রেটিং" value={d.rating_count > 0 ? `★ ${(d.rating_avg ?? 0).toFixed(1)}` : "—"} meta={`${toBangla(d.rating_count)} জন রোগী`} />
+        <Card title="নমুনা ফি" value={`৳${toBangla(d.fee_bdt)}`} />
+        <Card title="রেটিং" value={d.rating_count > 0 ? `★ ${toBangla((d.rating_avg ?? 0).toFixed(1))}` : "—"} meta={`${toBangla(d.rating_count)} জন রোগী`} />
       </section>
 
       {d.qualifications.length > 0 && (
@@ -98,8 +98,8 @@ export default function DoctorProfilePage({ params }: { params: Promise<{ id: st
       )}
 
       <section className="rounded-xl border border-[var(--color-card-border)] bg-[var(--color-card)] p-5">
-        <h2 className="font-semibold">এই ডাক্তারকে যাচাই করুন</h2>
-        <p className="mt-1 text-sm text-[var(--color-muted)]">যাচাইয়ের আগে একটি ডকুমেন্ট বেছে নিন।</p>
+        <h2 className="font-semibold">পর্যালোচনার অনুরোধ করুন</h2>
+        <p className="mt-1 text-sm text-[var(--color-muted)]">নথি বেছে অনুরোধ পাঠালে এই চিকিৎসক ২৪ ঘণ্টার জন্য সম্পূর্ণ রেকর্ড দেখার অনুমতি পাবেন। এটি ডেমো, কোনো টাকা কাটা হবে না।</p>
         {docs.length === 0 ? (
           <EmptyStateLike />
         ) : (
